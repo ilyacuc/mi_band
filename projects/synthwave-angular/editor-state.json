@@ -1,5 +1,5 @@
 {
-  "revision": "685e76ac6497533a46ed4096b025e3a226c2c39ab670fd748b6543bb48fd5de1",
+  "revision": "37480bb424fa7b40301f85e18be5e7f4267a1003481eb57eb129c21fd2026758",
   "baseline": {
     "formatVersion": 1,
     "canvas": {
@@ -1598,14 +1598,14 @@
       "sy": 100
     },
     "normal:weather-scene": {
-      "dx": -19,
+      "dx": -22,
       "dy": -9,
       "sx": 100,
       "sy": 100
     },
     "normal:temperature": {
-      "dx": 0,
-      "dy": 0,
+      "dx": -8,
+      "dy": 12,
       "sx": 100,
       "sy": 100
     },
@@ -1616,14 +1616,14 @@
       "sy": 100
     },
     "normal:clock": {
-      "dx": 0,
-      "dy": 0,
+      "dx": -4,
+      "dy": 1,
       "sx": 100,
       "sy": 100
     },
     "normal:date": {
       "dx": 0,
-      "dy": 0,
+      "dy": 2,
       "sx": 100,
       "sy": 100
     },
@@ -1652,7 +1652,7 @@
       "sy": 100
     },
     "normal:runner": {
-      "dx": 6,
+      "dx": 3,
       "dy": 30,
       "sx": 76,
       "sy": 76
@@ -1682,8 +1682,8 @@
       "sy": 100
     },
     "aod:clock": {
-      "dx": 0,
-      "dy": 0,
+      "dx": -4,
+      "dy": 1,
       "sx": 100,
       "sy": 100
     }
