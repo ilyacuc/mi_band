@@ -1,0 +1,116 @@
+{
+  "sample": {
+    "dateTime": "2026-12-17T10:24:00",
+    "battery": 84,
+    "steps": 8420,
+    "stepGoal": 10000,
+    "heartRate": 72,
+    "weatherCondition": 0,
+    "temperatureC": 23
+  },
+  "groups": {
+    "normal": [
+      [
+        "battery-gauge",
+        "Дуга батареи",
+        [
+          "battery-gauge"
+        ]
+      ],
+      [
+        "battery-value",
+        "Процент батареи",
+        [
+          "battery-value"
+        ]
+      ],
+      [
+        "weather-scene",
+        "Погода и температура",
+        [
+          "weather-scene",
+          "weather-sun",
+          "temperature",
+          "temperature-missing"
+        ]
+      ],
+      [
+        "landscape",
+        "Горизонт",
+        [
+          "landscape"
+        ]
+      ],
+      [
+        "clock",
+        "Время",
+        [
+          "active-hour-tens",
+          "active-hour-ones",
+          "active-colon",
+          "active-minute-tens",
+          "active-minute-ones"
+        ]
+      ],
+      [
+        "date",
+        "Дата и день недели",
+        [
+          "day",
+          "date-dot",
+          "month",
+          "weekday"
+        ]
+      ],
+      [
+        "heart",
+        "Пульс",
+        [
+          "heart",
+          "heart-rate"
+        ]
+      ],
+      [
+        "steps-value",
+        "Количество шагов",
+        [
+          "steps-value"
+        ]
+      ],
+      [
+        "runner",
+        "Бегущий человек",
+        [
+          "runner"
+        ]
+      ],
+      [
+        "steps-gauge",
+        "Дуга шагов",
+        [
+          "steps-gauge"
+        ]
+      ],
+      [
+        "background",
+        "Фон",
+        [
+          "background"
+        ]
+      ]
+    ],
+    "aod": [
+      [
+        "clock",
+        "Время AOD",
+        [
+          "aod-hour-tens",
+          "aod-hour-ones",
+          "aod-colon",
+          "aod-minute-tens",
+          "aod-minute-ones"
+        ]
+      ]
+    ]
+  }
+}

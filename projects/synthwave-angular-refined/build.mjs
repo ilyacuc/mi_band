@@ -1,0 +1,304 @@
+// Run with Node 22.22+ and the shared Band 10 Toolkit checkout at ../../.toolkit.
+// Use --generate to recreate the layout and adapted sprites from the supplied assets.
+// Use --refresh-weather to regenerate weather sprites without resetting an edited layout.
+// Use --refresh-battery to rebuild the centered battery percentage sprites.
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { packageProject } from '../../.toolkit/builder/package.ts';
+import { renderPreviewPng, renderThemeSvg } from '../../.toolkit/builder/render.ts';
+import { DEFAULT_SIMULATION, WEATHER_CONDITIONS } from '../../.toolkit/core/index.ts';
+import { createAnimations } from './animations.mjs';
+
+const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
+const project = path.dirname(fileURLToPath(import.meta.url));
+const source = JSON.parse(await readFile(path.join(project, 'assets', 'manifest.json'), 'utf8'));
+const png = (key) => `assets/${source.assets[key].png}`;
+const runtime = 'assets/runtime';
+const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+
+async function save(name, pipeline) {
+  const relative = `${runtime}/${name}.png`;
+  const target = path.join(project, relative);
+  await mkdir(path.dirname(target), { recursive: true });
+  await pipeline.png().toFile(target);
+  return relative;
+}
+
+function sprite(key) {
+  return sharp(path.join(project, png(key))).ensureAlpha();
+}
+
+async function digitSet(group) {
+  const prefix = `digits/${group}`;
+  const digits = Array.from({ length: 10 }, (_, n) => png(`${prefix}/${n}`));
+  const { width, height } = source.assets[`${prefix}/0`];
+  let minus;
+  if (group === 'temperature') {
+    // The native digit list requires all eleven sprites to have equal dimensions.
+    minus = await save(`${group}/minus`, sprite(`${prefix}/minus`).extend({
+      left: 2, right: 2, top: 0, bottom: 0, background: transparent,
+    }));
+  } else {
+    const color = group === 'battery' ? '#e7dcff' : group === 'date' ? '#cc659f' : '#10e5ff';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><path d="M${width * .23} ${height * .52}h${width * .54}" stroke="${color}" stroke-width="${Math.max(2, height * .075)}" stroke-linecap="round"/></svg>`;
+    minus = await save(`${group}/minus`, sharp(Buffer.from(svg)));
+  }
+  return { digits, minus };
+}
+
+function placed(id, key, z, options = {}) {
+  const { x, y } = source.assets[key];
+  return { id, type: 'image', asset: png(key), x, y, z, ...options };
+}
+
+function image(id, asset, x, y, z, options = {}) {
+  return { id, type: 'image', asset, x, y, z, ...options };
+}
+
+function number(id, source, digitSet, digits, x, y, z, options = {}) {
+  return { id, type: 'number', source, digitSet, digits, x, y, z, align: 'left', spacing: 0, leadingZero: false, ...options };
+}
+
+function list(id, source, items, x, y, z, options = {}) {
+  return { id, type: 'image-list', source, items, x, y, z, fallback: 'floor', ...options };
+}
+
+async function gauge(group, dataSource, z) {
+  const segments = source.gauge.segments;
+  // Shared alpha bounds measured across all 26 frames. Removing unused margins
+  // reduces the native resource footprint while keeping each arc pixel in place.
+  const crop = group === 'battery'
+    ? { left: 7, top: 0, width: 186, height: 74 }
+    : { left: 7, top: 14, width: 186, height: 74 };
+  const items = await Promise.all(Array.from({ length: segments + 1 }, async (_, filled) => {
+    const key = `gauges/${group}/${String(filled).padStart(2, '0')}`;
+    return { value: filled * 100 / segments, asset: await save(key, sprite(key).extract(crop)) };
+  }));
+  const { x, y } = source.assets[`gauges/${group}/00`];
+  return list(`${group}-gauge`, dataSource, items, x + crop.left, y + crop.top, z, { allowOverlap: true });
+}
+
+async function batteryValue(spec) {
+  const { width: digitWidth, height } = source.assets['digits/battery/0'];
+  const { width: percentWidth } = source.assets['digits/battery/percent'];
+  const width = Math.ceil((3 * digitWidth + percentWidth) / 2) * 2;
+  const digits = await Promise.all(Array.from({ length: 10 }, (_, n) => sprite(`digits/battery/${n}`).png().toBuffer()));
+  const percent = await sprite('digits/battery/percent').png().toBuffer();
+  const blank = (width) => sharp({ create: { width, height, channels: 4, background: transparent } });
+  const items = await Promise.all(Array.from({ length: 101 }, async (_, value) => {
+    const characters = String(value).split('').map(Number);
+    const contentWidth = characters.length * digitWidth + percentWidth;
+    const layers = characters.map((digit, index) => ({ input: digits[digit], left: index * digitWidth, top: 0 }));
+    layers.push({ input: percent, left: characters.length * digitWidth, top: 0 });
+    const composed = await blank(contentWidth).composite(layers).png().toBuffer();
+    const pixels = await sharp(composed).raw().toBuffer();
+    let left = contentWidth;
+    let right = -1;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < contentWidth; x++) {
+        if (pixels[(y * contentWidth + x) * 4 + 3] > 16) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+        }
+      }
+    }
+    const inkWidth = right - left + 1;
+    const ink = await sharp(composed).extract({ left, top: 0, width: inkWidth, height }).png().toBuffer();
+    const asset = await save(`battery/value/${String(value).padStart(3, '0')}`, blank(width)
+      .composite([{ input: ink, left: Math.floor((width - inkWidth) / 2), top: 0 }]));
+    return { value, asset };
+  }));
+  return list('battery-value', 'battery', items, spec.battery.center - width / 2, spec.battery.y, 2);
+}
+
+async function weatherWidgets(spec, scenePosition) {
+  // Use the six reference scenes for corresponding device weather codes.
+  const groups = {
+    clear: [0], partly_cloudy: [1], cloudy: [2],
+    rain: [3, 7, 8, 9, 21, 22, 301],
+    thunderstorm: [4, 5, 10, 11, 12, 23, 24, 25],
+    snow: [6, 13, 14, 15, 16, 17, 19, 26, 27, 28, 33],
+    fog: [18, 20, 29, 30, 31, 32, 49, 53, 54, 55, 56, 57, 58],
+  };
+  const lookup = new Map(Object.entries(groups).flatMap(([name, codes]) => codes.map((code) => [code, name])));
+  const { x, y, width, height } = source.assets['weather/clear'];
+  const extraScene = (art) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 170 138">${art}</svg>`));
+  const blank = (width, height) => sharp({ create: { width, height, channels: 4, background: transparent } });
+  const emptyScene = await save('weather/transparent', blank(width, height));
+  const sky = await sprite('background').extract({
+    left: scenePosition?.x ?? x, top: scenePosition?.y ?? y, width, height,
+  }).png().toBuffer();
+  const cover = (input) => sharp(sky).composite([{ input }]);
+  const fog = await extraScene('<g fill="none" stroke="#10e5ff" stroke-width="3" stroke-linecap="round"><path d="M38 52h94M25 67h101M45 82h100" opacity=".55"/><path d="M38 52h94M25 67h101M45 82h100" stroke-width="1.6"/></g>').png().toBuffer();
+  const scenes = new Map([
+    ['clear', emptyScene], ['partly_cloudy', png('weather/cloud_overlay')],
+    ['fog', await save('weather/cover-fog', cover(fog))],
+  ]);
+  for (const name of ['cloudy', 'rain', 'thunderstorm', 'snow']) {
+    scenes.set(name, await save(`weather/cover-${name}`, cover(await sprite(`weather/${name}`).png().toBuffer())));
+  }
+  const codes = [...new Set([...Object.keys(WEATHER_CONDITIONS).map(Number), 34, 50, 59, 302])].sort((a, b) => a - b);
+  const weatherItems = codes.map((value) => ({ value, asset: scenes.get(lookup.get(value)) ?? emptyScene }));
+
+  const temperature = source.assets['digits/temperature/0'];
+  const degree = source.assets['digits/temperature/degree'];
+  const tempWidth = temperature.width * 3 + degree.width;
+  const tempX = spec.temperature.right - tempWidth;
+  const tempY = spec.temperature.y - 8;
+  const clearTemp = await save('weather/temperature-transparent', blank(tempWidth, temperature.height));
+  const dash = await sprite('digits/temperature/minus').png().toBuffer();
+  const missingTemp = await save('weather/temperature-missing', sprite('background')
+    .extract({ left: tempX, top: tempY, width: tempWidth, height: temperature.height })
+    .composite([{ input: dash, left: tempWidth - temperature.width - 5, top: 0 }]));
+  const tempItems = codes.map((value) => ({ value, asset: lookup.has(value) ? clearTemp : missingTemp }));
+
+  // The native format binds each image list to a single source. The hour paints
+  // the sun first, then weather artwork replaces or partially covers it.
+  return {
+    sun: list('weather-sun', 'hour', [
+      { value: 0, asset: png('weather/clear_blue') },
+      { value: 6, asset: png('weather/clear') },
+      { value: 20, asset: png('weather/clear_blue') },
+    ], x, y, 3, { allowOverlap: true }),
+    scene: list('weather-scene', 'weatherCondition', weatherItems, x, y, 4, { allowOverlap: true }),
+    temperatureMask: list('temperature-missing', 'weatherCondition', tempItems, tempX, tempY, 7, { allowOverlap: true }),
+  };
+}
+
+function clockWidgets(prefix, set, colon, positions, y) {
+  // The original glyph cells overlap at their transparent edges. Individual
+  // digit sources retain the original kerning without a negative native spacing.
+  return [
+    number(`${prefix}-hour-tens`, 'hourHigh', set, 1, positions[0], y, 10, { leadingZero: true, allowOverlap: true }),
+    number(`${prefix}-hour-ones`, 'hourLow', set, 1, positions[1], y, 10, { leadingZero: true, allowOverlap: true }),
+    image(`${prefix}-colon`, colon, positions[2], y, 10, { allowOverlap: true }),
+    number(`${prefix}-minute-tens`, 'minuteHigh', set, 1, positions[3], y, 10, { leadingZero: true, allowOverlap: true }),
+    number(`${prefix}-minute-ones`, 'minuteLow', set, 1, positions[4], y, 10, { leadingZero: true, allowOverlap: true }),
+  ];
+}
+
+async function generate(refreshAssets = false) {
+  const digitSets = Object.fromEntries(await Promise.all(
+    ['time', 'battery', 'temperature', 'date', 'heart', 'steps'].map(async (group) => [group, await digitSet(group)]),
+  ));
+  const dimSprite = (file) => sharp(path.join(project, file)).ensureAlpha().modulate({ brightness: .59 });
+  digitSets.aod = {
+    digits: await Promise.all(digitSets.time.digits.map((file, n) => save(`aod/${n}`, dimSprite(file)))),
+    minus: await save('aod/minus', dimSprite(digitSets.time.minus)),
+  };
+  const aodColon = await save('aod/colon', dimSprite(png('digits/time/colon')));
+  const bpm = await save('heart/bpm', sprite('labels/bpm').extend({ left: 2, right: 0, top: 0, bottom: 0, background: transparent }));
+  const runner = await save('runner', sprite('icons/runner').resize(40, 31, { fit: 'fill', kernel: 'lanczos3' }));
+
+  const spec = source.layout;
+  const degree = png('digits/temperature/degree');
+  const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((day, value) => ({ value, asset: png(`labels/weekday_${day}`) }));
+  const currentLayout = refreshAssets ? JSON.parse(await readFile(path.join(project, 'layout.json'), 'utf8')) : null;
+  const weather = await weatherWidgets(spec, currentLayout?.normal.widgets.find((widget) => widget.id === 'weather-scene'));
+  const animations = await createAnimations();
+  const widgets = [
+    placed('background', 'background', 0, { allowOverlap: true }),
+    await gauge('battery', 'battery', 1),
+    await batteryValue(spec),
+    weather.sun,
+    animations.star,
+    weather.scene,
+    placed('landscape', 'landscape', 5, { allowOverlap: true }),
+    animations.horizon,
+    number('temperature', 'temperatureC', 'temperature', 2, spec.temperature.right - source.assets['digits/temperature/degree'].width, spec.temperature.y - 8, 6, { align: 'right', unitAsset: degree, allowOverlap: true }),
+    weather.temperatureMask,
+    ...clockWidgets('active', 'time', png('digits/time/colon'), spec.time.x, spec.time.y),
+    number('day', 'day', 'date', 2, spec.date.x, spec.date.y, 11, { leadingZero: true }),
+    image('date-dot', png('digits/date/dot'), spec.date.x + 36, spec.date.y, 11),
+    number('month', 'month', 'date', 2, spec.date.x + 45, spec.date.y, 11, { leadingZero: true }),
+    list('weekday', 'weekday', weekdays, spec.weekday.x, spec.weekday.y, 11),
+    placed('heart', 'icons/heart', 12),
+    number('heart-rate', 'heartRate', 'heart', 3, spec.heart.x, spec.heart.y, 12, { unitAsset: bpm }),
+    number('steps-value', 'steps', 'steps', 6, spec.steps.center, spec.steps.y, 13, { align: 'center' }),
+    image('runner', runner, 83, 461, 14),
+    await gauge('steps', 'stepProgress', 15),
+  ];
+  const layout = {
+    formatVersion: 1,
+    canvas: { ...source.screen, clip: 'pill' },
+    assets: { digitSets },
+    normal: { background: '#000000', widgets },
+    aod: { enabled: true, background: '#000000', widgets: clockWidgets('aod', 'aod', aodColon, spec.time.x, spec.time.y) },
+  };
+  if (!refreshAssets) await writeFile(path.join(project, 'layout.json'), `${JSON.stringify(layout, null, 2)}\n`);
+}
+
+// The toolkit replaces its build directory, so ensure it is a local directory.
+const buildDirectory = path.join(project, 'build');
+const localBuildDirectory = path.join(await realpath(project), 'build');
+try {
+  if (await realpath(buildDirectory) !== localBuildDirectory) throw new Error('Unexpected build directory location');
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+
+if (process.argv.includes('--refresh-assets')) {
+  await generate(true);
+  process.exit(0);
+}
+if (process.argv.includes('--generate')) await generate();
+else if (process.argv.includes('--refresh-weather')) {
+  const currentLayout = JSON.parse(await readFile(path.join(project, 'layout.json'), 'utf8'));
+  const scene = currentLayout.normal.widgets.find((widget) => widget.id === 'weather-scene');
+  await weatherWidgets(source.layout, scene);
+}
+else if (process.argv.includes('--refresh-battery')) await batteryValue(source.layout);
+const build = await packageProject(project);
+const { layout } = build.project;
+const sample = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72 };
+const weatherSamples = [
+  ['clear', 0, 23], ['partly-cloudy', 1, 16], ['cloudy', 2, 11],
+  ['rain', 7, 8], ['snow', 14, -2], ['thunderstorm', 4, 12],
+];
+const dist = path.join(project, 'dist');
+const previews = [];
+for (const [name, weatherCondition, temperatureC] of weatherSamples) {
+  const target = path.join(build.buildDirectory, `preview-${name}.png`);
+  await renderPreviewPng(build.project, layout.normal, build.normalAssets, target, { ...sample, weatherCondition, temperatureC });
+  previews.push(target);
+}
+await sharp(previews[0]).toFile(path.join(dist, 'preview.png'));
+await sharp({ create: { width: 6 * 234 + 18, height: 550, channels: 3, background: '#000' } })
+  .composite(previews.map((input, i) => ({ input, left: 20 + i * 234, top: 15 })))
+  .png().toFile(path.join(dist, 'preview-weather.png'));
+await renderPreviewPng(build.project, layout.aod, build.aodAssets, path.join(dist, 'preview-aod.png'), sample);
+await renderPreviewPng(build.project, layout.normal, build.normalAssets, path.join(build.buildDirectory, 'preview-wide-values.png'), {
+  ...sample, dateTime: '2026-12-31T23:59:00', battery: 100, steps: 123456, heartRate: 199, weatherCondition: 14, temperatureC: -25,
+});
+await renderPreviewPng(build.project, layout.normal, build.normalAssets, path.join(build.buildDirectory, 'preview-heart-177.png'), {
+  ...sample, heartRate: 177,
+});
+await renderPreviewPng(build.project, layout.normal, build.normalAssets, path.join(build.buildDirectory, 'preview-zero-values.png'), {
+  ...sample, dateTime: '2026-01-01T00:00:00', battery: 0, steps: 0, heartRate: 0, weatherCondition: 99, temperatureC: 0,
+});
+for (const [name, dateTime, weatherCondition] of [
+  ['missing-day', '2026-12-17T12:42:00', 99],
+  ['missing-night', '2026-12-17T22:42:00', 99],
+  ['clear-night', '2026-12-17T22:42:00', 0],
+  ['partly-cloudy-night', '2026-12-17T22:42:00', 1],
+]) {
+  await renderPreviewPng(build.project, layout.normal, build.normalAssets, path.join(build.buildDirectory, `preview-${name}.png`), {
+    ...sample, dateTime, weatherCondition, temperatureC: 23,
+  });
+}
+if (process.argv.includes('--animation-preview')) {
+  const { width, height } = layout.canvas;
+  const start = new Date(sample.dateTime).getTime();
+  const frames = [];
+  for (let index = 0; index < 60; index++) {
+    const dateTime = new Date(start + index * 200).toISOString();
+    const svg = await renderThemeSvg(build.project, layout.normal, build.normalAssets, { ...sample, dateTime });
+    frames.push(await sharp(Buffer.from(svg)).flatten({ background: '#000' }).removeAlpha().raw().toBuffer());
+  }
+  await sharp(Buffer.concat(frames), { raw: { width, height: height * frames.length, channels: 3, pageHeight: height } })
+    .gif({ delay: frames.map(() => 200), loop: 0, effort: 3, dither: 0, keepDuplicateFrames: true }).toFile(path.join(dist, 'preview-animation.gif'));
+}
+console.log(`Built ${build.facePath} (${build.bytes} bytes).`);
+console.log(`Validation: ${build.report.valid ? 'passed' : 'failed'}, ${build.report.issues.length} issues.`);

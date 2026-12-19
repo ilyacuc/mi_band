@@ -1,0 +1,1101 @@
+{
+  "device": "Xiaomi Smart Band 10",
+  "screen": {
+    "width": 212,
+    "height": 520
+  },
+  "format": "RGBA PNG, native pixel dimensions; SVG source included; all text outlined",
+  "origin": "top-left",
+  "zOrder": [
+    "background",
+    "gauges/battery",
+    "digits/battery",
+    "weather",
+    "digits/temperature",
+    "landscape",
+    "digits/time",
+    "digits/date",
+    "labels/weekday",
+    "icons/heart",
+    "digits/heart",
+    "labels/bpm",
+    "digits/steps",
+    "icons/runner",
+    "gauges/steps"
+  ],
+  "gauge": {
+    "segments": 25,
+    "frameFormula": "floor(clamp(percent, 0, 100) * 25 / 100) (00–25)",
+    "stepsFormula": "floor(clamp(steps / target, 0, 1) * 25)"
+  },
+  "layout": {
+    "time": {
+      "y": 230,
+      "x": [
+        0,
+        42,
+        92,
+        101,
+        150
+      ],
+      "sequence": [
+        "hour_tens",
+        "hour_ones",
+        "colon",
+        "minute_tens",
+        "minute_ones"
+      ]
+    },
+    "battery": {
+      "y": 42,
+      "center": 106
+    },
+    "temperature": {
+      "right": 193,
+      "y": 125
+    },
+    "date": {
+      "x": 23,
+      "y": 297
+    },
+    "weekday": {
+      "x": 119,
+      "y": 297
+    },
+    "heart": {
+      "x": 91,
+      "y": 383,
+      "bpmX": "116 + number of heart-rate digits * 18",
+      "bpmY": 355
+    },
+    "steps": {
+      "center": 107,
+      "y": 427
+    },
+    "sampleValues": {
+      "time": "10:24",
+      "date": "17.12 THU",
+      "battery": 84,
+      "heart": 72,
+      "steps": 8420
+    }
+  },
+  "assets": {
+    "background": {
+      "png": "png/background.png",
+      "svg": "svg/background.svg",
+      "width": 212,
+      "height": 520,
+      "x": 0,
+      "y": 0,
+      "description": "Black AMOLED capsule with subtle violet edge."
+    },
+    "landscape": {
+      "png": "png/landscape.png",
+      "svg": "svg/landscape.svg",
+      "width": 212,
+      "height": 61,
+      "x": 0,
+      "y": 160,
+      "description": "Foreground wireframe mountains with a perspective grid fading into the lower background."
+    },
+    "weather/clear": {
+      "png": "png/weather/clear.png",
+      "svg": "svg/weather/clear.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/clear_blue": {
+      "png": "png/weather/clear_blue.png",
+      "svg": "svg/weather/clear_blue.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/cloud_overlay": {
+      "png": "png/weather/cloud_overlay.png",
+      "svg": "svg/weather/cloud_overlay.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/partly_cloudy": {
+      "png": "png/weather/partly_cloudy.png",
+      "svg": "svg/weather/partly_cloudy.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/cloudy": {
+      "png": "png/weather/cloudy.png",
+      "svg": "svg/weather/cloudy.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/rain": {
+      "png": "png/weather/rain.png",
+      "svg": "svg/weather/rain.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/snow": {
+      "png": "png/weather/snow.png",
+      "svg": "svg/weather/snow.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/thunderstorm": {
+      "png": "png/weather/thunderstorm.png",
+      "svg": "svg/weather/thunderstorm.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/clear_day": {
+      "png": "png/weather/clear_day.png",
+      "svg": "svg/weather/clear_day.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/clear_dawn": {
+      "png": "png/weather/clear_dawn.png",
+      "svg": "svg/weather/clear_dawn.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/clear_night": {
+      "png": "png/weather/clear_night.png",
+      "svg": "svg/weather/clear_night.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "weather/partly_cloudy_night": {
+      "png": "png/weather/partly_cloudy_night.png",
+      "svg": "svg/weather/partly_cloudy_night.svg",
+      "width": 132,
+      "height": 112,
+      "x": 5,
+      "y": 74,
+      "description": "Weather artwork paired with the temperature, below the landscape."
+    },
+    "gauges/battery/00": {
+      "png": "png/gauges/battery/00.png",
+      "svg": "svg/gauges/battery/00.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/01": {
+      "png": "png/gauges/battery/01.png",
+      "svg": "svg/gauges/battery/01.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/02": {
+      "png": "png/gauges/battery/02.png",
+      "svg": "svg/gauges/battery/02.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/03": {
+      "png": "png/gauges/battery/03.png",
+      "svg": "svg/gauges/battery/03.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/04": {
+      "png": "png/gauges/battery/04.png",
+      "svg": "svg/gauges/battery/04.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/05": {
+      "png": "png/gauges/battery/05.png",
+      "svg": "svg/gauges/battery/05.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/06": {
+      "png": "png/gauges/battery/06.png",
+      "svg": "svg/gauges/battery/06.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/07": {
+      "png": "png/gauges/battery/07.png",
+      "svg": "svg/gauges/battery/07.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/08": {
+      "png": "png/gauges/battery/08.png",
+      "svg": "svg/gauges/battery/08.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/09": {
+      "png": "png/gauges/battery/09.png",
+      "svg": "svg/gauges/battery/09.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/10": {
+      "png": "png/gauges/battery/10.png",
+      "svg": "svg/gauges/battery/10.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/11": {
+      "png": "png/gauges/battery/11.png",
+      "svg": "svg/gauges/battery/11.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/12": {
+      "png": "png/gauges/battery/12.png",
+      "svg": "svg/gauges/battery/12.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/13": {
+      "png": "png/gauges/battery/13.png",
+      "svg": "svg/gauges/battery/13.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/14": {
+      "png": "png/gauges/battery/14.png",
+      "svg": "svg/gauges/battery/14.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/15": {
+      "png": "png/gauges/battery/15.png",
+      "svg": "svg/gauges/battery/15.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/16": {
+      "png": "png/gauges/battery/16.png",
+      "svg": "svg/gauges/battery/16.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/17": {
+      "png": "png/gauges/battery/17.png",
+      "svg": "svg/gauges/battery/17.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/18": {
+      "png": "png/gauges/battery/18.png",
+      "svg": "svg/gauges/battery/18.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/19": {
+      "png": "png/gauges/battery/19.png",
+      "svg": "svg/gauges/battery/19.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/20": {
+      "png": "png/gauges/battery/20.png",
+      "svg": "svg/gauges/battery/20.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/21": {
+      "png": "png/gauges/battery/21.png",
+      "svg": "svg/gauges/battery/21.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/22": {
+      "png": "png/gauges/battery/22.png",
+      "svg": "svg/gauges/battery/22.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/23": {
+      "png": "png/gauges/battery/23.png",
+      "svg": "svg/gauges/battery/23.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/24": {
+      "png": "png/gauges/battery/24.png",
+      "svg": "svg/gauges/battery/24.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/battery/25": {
+      "png": "png/gauges/battery/25.png",
+      "svg": "svg/gauges/battery/25.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 1
+    },
+    "gauges/steps/00": {
+      "png": "png/gauges/steps/00.png",
+      "svg": "svg/gauges/steps/00.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/01": {
+      "png": "png/gauges/steps/01.png",
+      "svg": "svg/gauges/steps/01.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/02": {
+      "png": "png/gauges/steps/02.png",
+      "svg": "svg/gauges/steps/02.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/03": {
+      "png": "png/gauges/steps/03.png",
+      "svg": "svg/gauges/steps/03.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/04": {
+      "png": "png/gauges/steps/04.png",
+      "svg": "svg/gauges/steps/04.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/05": {
+      "png": "png/gauges/steps/05.png",
+      "svg": "svg/gauges/steps/05.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/06": {
+      "png": "png/gauges/steps/06.png",
+      "svg": "svg/gauges/steps/06.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/07": {
+      "png": "png/gauges/steps/07.png",
+      "svg": "svg/gauges/steps/07.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/08": {
+      "png": "png/gauges/steps/08.png",
+      "svg": "svg/gauges/steps/08.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/09": {
+      "png": "png/gauges/steps/09.png",
+      "svg": "svg/gauges/steps/09.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/10": {
+      "png": "png/gauges/steps/10.png",
+      "svg": "svg/gauges/steps/10.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/11": {
+      "png": "png/gauges/steps/11.png",
+      "svg": "svg/gauges/steps/11.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/12": {
+      "png": "png/gauges/steps/12.png",
+      "svg": "svg/gauges/steps/12.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/13": {
+      "png": "png/gauges/steps/13.png",
+      "svg": "svg/gauges/steps/13.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/14": {
+      "png": "png/gauges/steps/14.png",
+      "svg": "svg/gauges/steps/14.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/15": {
+      "png": "png/gauges/steps/15.png",
+      "svg": "svg/gauges/steps/15.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/16": {
+      "png": "png/gauges/steps/16.png",
+      "svg": "svg/gauges/steps/16.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/17": {
+      "png": "png/gauges/steps/17.png",
+      "svg": "svg/gauges/steps/17.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/18": {
+      "png": "png/gauges/steps/18.png",
+      "svg": "svg/gauges/steps/18.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/19": {
+      "png": "png/gauges/steps/19.png",
+      "svg": "svg/gauges/steps/19.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/20": {
+      "png": "png/gauges/steps/20.png",
+      "svg": "svg/gauges/steps/20.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/21": {
+      "png": "png/gauges/steps/21.png",
+      "svg": "svg/gauges/steps/21.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/22": {
+      "png": "png/gauges/steps/22.png",
+      "svg": "svg/gauges/steps/22.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/23": {
+      "png": "png/gauges/steps/23.png",
+      "svg": "svg/gauges/steps/23.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/24": {
+      "png": "png/gauges/steps/24.png",
+      "svg": "svg/gauges/steps/24.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "gauges/steps/25": {
+      "png": "png/gauges/steps/25.png",
+      "svg": "svg/gauges/steps/25.svg",
+      "width": 200,
+      "height": 88,
+      "x": 6,
+      "y": 431
+    },
+    "digits/time/0": {
+      "png": "png/digits/time/0.png",
+      "svg": "svg/digits/time/0.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/1": {
+      "png": "png/digits/time/1.png",
+      "svg": "svg/digits/time/1.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/2": {
+      "png": "png/digits/time/2.png",
+      "svg": "svg/digits/time/2.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/3": {
+      "png": "png/digits/time/3.png",
+      "svg": "svg/digits/time/3.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/4": {
+      "png": "png/digits/time/4.png",
+      "svg": "svg/digits/time/4.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/5": {
+      "png": "png/digits/time/5.png",
+      "svg": "svg/digits/time/5.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/6": {
+      "png": "png/digits/time/6.png",
+      "svg": "svg/digits/time/6.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/7": {
+      "png": "png/digits/time/7.png",
+      "svg": "svg/digits/time/7.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/8": {
+      "png": "png/digits/time/8.png",
+      "svg": "svg/digits/time/8.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/9": {
+      "png": "png/digits/time/9.png",
+      "svg": "svg/digits/time/9.svg",
+      "width": 53,
+      "height": 62,
+      "description": "Fixed-size time glyph."
+    },
+    "digits/time/colon": {
+      "png": "png/digits/time/colon.png",
+      "svg": "svg/digits/time/colon.svg",
+      "width": 15,
+      "height": 62
+    },
+    "digits/battery/0": {
+      "png": "png/digits/battery/0.png",
+      "svg": "svg/digits/battery/0.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/1": {
+      "png": "png/digits/battery/1.png",
+      "svg": "svg/digits/battery/1.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/2": {
+      "png": "png/digits/battery/2.png",
+      "svg": "svg/digits/battery/2.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/3": {
+      "png": "png/digits/battery/3.png",
+      "svg": "svg/digits/battery/3.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/4": {
+      "png": "png/digits/battery/4.png",
+      "svg": "svg/digits/battery/4.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/5": {
+      "png": "png/digits/battery/5.png",
+      "svg": "svg/digits/battery/5.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/6": {
+      "png": "png/digits/battery/6.png",
+      "svg": "svg/digits/battery/6.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/7": {
+      "png": "png/digits/battery/7.png",
+      "svg": "svg/digits/battery/7.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/8": {
+      "png": "png/digits/battery/8.png",
+      "svg": "svg/digits/battery/8.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/9": {
+      "png": "png/digits/battery/9.png",
+      "svg": "svg/digits/battery/9.svg",
+      "width": 17,
+      "height": 29
+    },
+    "digits/battery/percent": {
+      "png": "png/digits/battery/percent.png",
+      "svg": "svg/digits/battery/percent.svg",
+      "width": 26,
+      "height": 29
+    },
+    "digits/temperature/0": {
+      "png": "png/digits/temperature/0.png",
+      "svg": "svg/digits/temperature/0.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/1": {
+      "png": "png/digits/temperature/1.png",
+      "svg": "svg/digits/temperature/1.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/2": {
+      "png": "png/digits/temperature/2.png",
+      "svg": "svg/digits/temperature/2.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/3": {
+      "png": "png/digits/temperature/3.png",
+      "svg": "svg/digits/temperature/3.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/4": {
+      "png": "png/digits/temperature/4.png",
+      "svg": "svg/digits/temperature/4.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/5": {
+      "png": "png/digits/temperature/5.png",
+      "svg": "svg/digits/temperature/5.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/6": {
+      "png": "png/digits/temperature/6.png",
+      "svg": "svg/digits/temperature/6.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/7": {
+      "png": "png/digits/temperature/7.png",
+      "svg": "svg/digits/temperature/7.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/8": {
+      "png": "png/digits/temperature/8.png",
+      "svg": "svg/digits/temperature/8.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/9": {
+      "png": "png/digits/temperature/9.png",
+      "svg": "svg/digits/temperature/9.svg",
+      "width": 21,
+      "height": 32
+    },
+    "digits/temperature/minus": {
+      "png": "png/digits/temperature/minus.png",
+      "svg": "svg/digits/temperature/minus.svg",
+      "width": 17,
+      "height": 32
+    },
+    "digits/temperature/degree": {
+      "png": "png/digits/temperature/degree.png",
+      "svg": "svg/digits/temperature/degree.svg",
+      "width": 13,
+      "height": 32
+    },
+    "digits/date/0": {
+      "png": "png/digits/date/0.png",
+      "svg": "svg/digits/date/0.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/1": {
+      "png": "png/digits/date/1.png",
+      "svg": "svg/digits/date/1.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/2": {
+      "png": "png/digits/date/2.png",
+      "svg": "svg/digits/date/2.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/3": {
+      "png": "png/digits/date/3.png",
+      "svg": "svg/digits/date/3.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/4": {
+      "png": "png/digits/date/4.png",
+      "svg": "svg/digits/date/4.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/5": {
+      "png": "png/digits/date/5.png",
+      "svg": "svg/digits/date/5.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/6": {
+      "png": "png/digits/date/6.png",
+      "svg": "svg/digits/date/6.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/7": {
+      "png": "png/digits/date/7.png",
+      "svg": "svg/digits/date/7.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/8": {
+      "png": "png/digits/date/8.png",
+      "svg": "svg/digits/date/8.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/9": {
+      "png": "png/digits/date/9.png",
+      "svg": "svg/digits/date/9.svg",
+      "width": 18,
+      "height": 31
+    },
+    "digits/date/dot": {
+      "png": "png/digits/date/dot.png",
+      "svg": "svg/digits/date/dot.svg",
+      "width": 9,
+      "height": 31
+    },
+    "digits/heart/0": {
+      "png": "png/digits/heart/0.png",
+      "svg": "svg/digits/heart/0.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/1": {
+      "png": "png/digits/heart/1.png",
+      "svg": "svg/digits/heart/1.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/2": {
+      "png": "png/digits/heart/2.png",
+      "svg": "svg/digits/heart/2.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/3": {
+      "png": "png/digits/heart/3.png",
+      "svg": "svg/digits/heart/3.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/4": {
+      "png": "png/digits/heart/4.png",
+      "svg": "svg/digits/heart/4.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/5": {
+      "png": "png/digits/heart/5.png",
+      "svg": "svg/digits/heart/5.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/6": {
+      "png": "png/digits/heart/6.png",
+      "svg": "svg/digits/heart/6.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/7": {
+      "png": "png/digits/heart/7.png",
+      "svg": "svg/digits/heart/7.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/8": {
+      "png": "png/digits/heart/8.png",
+      "svg": "svg/digits/heart/8.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/heart/9": {
+      "png": "png/digits/heart/9.png",
+      "svg": "svg/digits/heart/9.svg",
+      "width": 18,
+      "height": 30
+    },
+    "digits/steps/0": {
+      "png": "png/digits/steps/0.png",
+      "svg": "svg/digits/steps/0.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/1": {
+      "png": "png/digits/steps/1.png",
+      "svg": "svg/digits/steps/1.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/2": {
+      "png": "png/digits/steps/2.png",
+      "svg": "svg/digits/steps/2.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/3": {
+      "png": "png/digits/steps/3.png",
+      "svg": "svg/digits/steps/3.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/4": {
+      "png": "png/digits/steps/4.png",
+      "svg": "svg/digits/steps/4.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/5": {
+      "png": "png/digits/steps/5.png",
+      "svg": "svg/digits/steps/5.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/6": {
+      "png": "png/digits/steps/6.png",
+      "svg": "svg/digits/steps/6.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/7": {
+      "png": "png/digits/steps/7.png",
+      "svg": "svg/digits/steps/7.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/8": {
+      "png": "png/digits/steps/8.png",
+      "svg": "svg/digits/steps/8.svg",
+      "width": 21,
+      "height": 33
+    },
+    "digits/steps/9": {
+      "png": "png/digits/steps/9.png",
+      "svg": "svg/digits/steps/9.svg",
+      "width": 21,
+      "height": 33
+    },
+    "labels/weekday_MON": {
+      "png": "png/labels/weekday_MON.png",
+      "svg": "svg/labels/weekday_MON.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/weekday_TUE": {
+      "png": "png/labels/weekday_TUE.png",
+      "svg": "svg/labels/weekday_TUE.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/weekday_WED": {
+      "png": "png/labels/weekday_WED.png",
+      "svg": "svg/labels/weekday_WED.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/weekday_THU": {
+      "png": "png/labels/weekday_THU.png",
+      "svg": "svg/labels/weekday_THU.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/weekday_FRI": {
+      "png": "png/labels/weekday_FRI.png",
+      "svg": "svg/labels/weekday_FRI.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/weekday_SAT": {
+      "png": "png/labels/weekday_SAT.png",
+      "svg": "svg/labels/weekday_SAT.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/weekday_SUN": {
+      "png": "png/labels/weekday_SUN.png",
+      "svg": "svg/labels/weekday_SUN.svg",
+      "width": 76,
+      "height": 31
+    },
+    "labels/bpm": {
+      "png": "png/labels/bpm.png",
+      "svg": "svg/labels/bpm.svg",
+      "width": 44,
+      "height": 30,
+      "x": 159,
+      "y": 360
+    },
+    "icons/ecg": {
+      "png": "png/icons/ecg.png",
+      "svg": "svg/icons/ecg.svg",
+      "width": 73,
+      "height": 38,
+      "x": 9,
+      "y": 346
+    },
+    "icons/heart": {
+      "png": "png/icons/heart.png",
+      "svg": "svg/icons/heart.svg",
+      "width": 33,
+      "height": 35,
+      "x": 53,
+      "y": 381
+    },
+    "icons/runner": {
+      "png": "png/icons/runner.png",
+      "svg": "svg/icons/runner.svg",
+      "width": 52,
+      "height": 41,
+      "x": 80,
+      "y": 431
+    }
+  }
+}

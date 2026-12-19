@@ -1,0 +1,461 @@
+// Experimental native Band 10 complication slots. Run after building the normal face.
+// Binary format evidence: Pill Dial (elfimov-design) and Pills Maker's bin-format.md.
+// This module uses only Synthwave's own artwork and writes a separate test face.
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { inspectWatchFace, decodeImageBlock, decodeImageListBlock } from '../../.toolkit/parser/index.ts';
+import { encodeRgbaBlock, encodeRgbaList } from '../../.toolkit/parser/imageEncode.ts';
+import { textPath } from '../../.toolkit/builder/text.ts';
+import { optimizeFaceResources } from './optimized-resources.mjs';
+
+const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
+const directory = path.dirname(fileURLToPath(import.meta.url));
+const dist = path.join(directory, 'dist');
+const binary = await readFile(path.join(dist, 'synthwave-angular-refined.bin'));
+const layout = JSON.parse(await readFile(path.join(directory, 'layout.json'), 'utf8'));
+const inspected = inspectWatchFace(binary);
+assert.equal(inspected.header.deviceFlags, 0x800);
+assert.equal(inspected.header.faceCount, 2);
+assert.equal(inspected.header.namedFaces, false);
+
+const sectionCount = 10;
+const headerSize = 168;
+const faceHeaderSize = 88;
+const rgba = (data, pixelWidth, pixelHeight) => ({ rgba: data, width: pixelWidth, height: pixelHeight });
+
+function resources(face) {
+  const sections = Array.from({ length: sectionCount }, () => []);
+  for (const definition of face.definitions) {
+    assert(definition.offset + definition.length <= binary.length);
+    sections[definition.type].push({ index: definition.index, type: definition.type,
+      bytes: Buffer.from(binary.subarray(definition.offset, definition.offset + definition.length)) });
+  }
+  return sections;
+}
+
+const normal = resources(inspected.faces[0]);
+const aod = resources(inspected.faces[1]);
+const ordered = layout.normal.widgets.filter((widget) => widget.visible !== false).sort((a, b) => a.z - b.z);
+assert.equal(ordered.length, inspected.faces[0].elements.length);
+const elements = new Map(ordered.map((widget, index) => {
+  const element = inspected.faces[0].elements[index];
+  assert.equal(element.x, widget.x);
+  assert.equal(element.y, widget.y);
+  return [widget.id, element];
+}));
+
+function findBlock(type, index) {
+  const block = normal[type].find((item) => item.index === index);
+  assert(block, `Missing reference ${type}:${index}`);
+  return block.bytes;
+}
+
+function append(type, bytes) {
+  const index = Math.max(-1, ...normal[type].map((item) => item.index)) + 1;
+  normal[type].push({ index, type, bytes: Buffer.from(bytes) });
+  return { type, index };
+}
+
+function reference(buffer, offset, item) {
+  buffer.writeUIntLE(item.index, offset, 3);
+  buffer[offset + 3] = item.type;
+}
+
+function relative(id, slot) {
+  const element = elements.get(id);
+  assert(element, `Unknown widget ${id}`);
+  return { type: element.referenceType, index: element.referenceIndex, x: element.x - slot.x, y: element.y - slot.y };
+}
+
+function alternate(id, source, options = {}) {
+  const element = elements.get(id);
+  const property = Buffer.from(findBlock(7, element.referenceIndex));
+  Buffer.from(source, 'hex').copy(property, 0);
+  if (options.digits !== undefined) property[2] = options.digits;
+  if (options.align !== undefined) property[3] = (property[3] & 0xfc) | options.align;
+  if (options.noUnit) property.fill(0, 16, 20);
+  if (options.imageList !== undefined) property.writeUIntLE(options.imageList, 8, 3);
+  return append(7, property);
+}
+
+async function image(svg, width, height) {
+  const raw = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${svg}</svg>`)).ensureAlpha().raw().toBuffer();
+  return append(2, encodeRgbaBlock(rgba(raw, width, height), true).block);
+}
+
+const colors = { pink: '#cc659f', cyan: '#10e5ff', lavender: '#e7dcff' };
+
+// Use the same italic, squared-off outlines as the date and small readouts.
+const letterPaths = {
+  A: 'M6 49 V17 L19 7 L32 17 V49 M6 30 H32',
+  B: 'M6 7 V49 H24 Q32 49 32 41 V35 Q32 28 24 28 H6 M24 28 Q32 28 32 20 V15 Q32 7 24 7 H6',
+  C: 'M32 7 H12 Q6 7 6 13 V43 Q6 49 12 49 H32',
+  D: 'M6 7 H21 Q32 7 32 19 V37 Q32 49 21 49 H6 Z',
+  E: 'M32 7 H6 V49 H32 M6 28 H28',
+  F: 'M32 7 H6 V49 M6 28 H28',
+  G: 'M32 7 H12 Q6 7 6 13 V43 Q6 49 12 49 H32 V28 H20',
+  I: 'M9 7 H29 M19 7 V49 M9 49 H29',
+  J: 'M11 7 H32 V43 Q32 49 26 49 H12 Q6 49 6 43 V36',
+  K: 'M6 7 V49 M32 7 L6 30 L32 49',
+  L: 'M6 7 V49 H32',
+  M: 'M4 49 V7 L19 28 L34 7 V49',
+  N: 'M6 49 V7 L32 49 V7',
+  O: 'M12 7 H26 Q32 7 32 13 V43 Q32 49 26 49 H12 Q6 49 6 43 V13 Q6 7 12 7 Z',
+  P: 'M6 49 V7 H26 Q32 7 32 13 V23 Q32 29 26 29 H6',
+  R: 'M6 49 V7 H26 Q32 7 32 13 V23 Q32 29 26 29 H6 M20 29 L34 49',
+  S: 'M32 7 H12 Q6 7 6 13 V21 Q6 28 13 28 H25 Q32 28 32 35 V43 Q32 49 26 49 H6',
+  T: 'M4 7 H34 M19 7 V49',
+  U: 'M6 7 V43 Q6 49 12 49 H26 Q32 49 32 43 V7',
+  V: 'M6 7 L19 49 L32 7',
+  Y: 'M6 7 L19 29 L32 7 M19 29 V49',
+  a: 'M6 23 H26 Q32 23 32 29 V49 H12 Q6 49 6 43 V39 Q6 33 12 33 H32',
+  c: 'M32 23 H12 Q6 23 6 29 V43 Q6 49 12 49 H32',
+  k: 'M6 7 V49 M32 23 L6 38 L32 49',
+  l: 'M15 7 V43 Q15 49 21 49 H29',
+};
+
+function labelArt(name, width, baseline, height, color) {
+  const sy = height / 50;
+  const advance = 42;
+  const units = 51 + (name.length - 1) * advance;
+  const sx = Math.min(sy, (width - 2) / units);
+  const left = (width - units * sx) / 2;
+  const top = baseline - 53 * sy;
+  return [...name].map((letter, index) => {
+    const outline = letterPaths[letter];
+    assert(outline, `Missing outline for ${letter}`);
+    return `<g transform="translate(${left + index * advance * sx} ${top}) scale(${sx} ${sy})"><path transform="matrix(1 0 -0.29 1 14 0)" d="${outline}" fill="none" stroke="${color}" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="square"/></g>`;
+  }).join('');
+}
+
+const samples = { '0821': 8420, '0822': 72, '0823': 420, '0826': 37, '1021': 84, '1023': 68,
+  '0a11': 1, '0911': 0, '1211': 2, '1111': 4, '0841': 84, '1812': 17, '1012': 12, '0812': 2026, '2012': 4 };
+const decodedImages = new Map();
+const decodedLists = new Map();
+const choicePreviews = [];
+
+function decodedImage(index) {
+  if (!decodedImages.has(index)) decodedImages.set(index, decodeImageBlock(findBlock(2, index), 0));
+  return decodedImages.get(index);
+}
+
+function decodedList(index) {
+  if (!decodedLists.has(index)) decodedLists.set(index, decodeImageListBlock(findBlock(3, index), 0));
+  return decodedLists.get(index);
+}
+
+async function png(decoded) {
+  return sharp(Buffer.from(decoded.rgba), { raw: { width: decoded.width, height: decoded.height, channels: 4 } }).png().toBuffer();
+}
+
+async function tile(slot, children, values = samples) {
+  const layers = [];
+  const place = async (decoded, left, top) => {
+    assert(left >= 0 && top >= 0 && left + decoded.width <= slot.width && top + decoded.height <= slot.height,
+      `Choice image ${decoded.width}×${decoded.height} at ${left},${top} is outside ${slot.width}×${slot.height}`);
+    layers.push({ input: await png(decoded), left, top });
+  };
+  for (const child of children) {
+    if (child.type === 2) {
+      await place(decodedImage(child.index), child.x, child.y);
+      continue;
+    }
+    assert.equal(child.type, 7);
+    const widget = findBlock(7, child.index);
+    const source = widget.subarray(0, 2).toString('hex');
+    const value = values[source];
+    assert(value !== undefined, `No preview value for ${source}`);
+    const frames = decodedList(widget.readUIntLE(8, 3));
+    if ((widget[3] & 0xf0) === 0x20) {
+      let selected = 0;
+      for (let index = 0; index < frames.length; index++) {
+        if (widget.readUInt16LE(16 + index * 4) <= value) selected = index;
+      }
+      await place(frames[selected], child.x, child.y);
+      continue;
+    }
+    assert.equal(widget[3] & 0xf0, 0x10);
+    const digits = ((widget[3] & 4) ? String(value).padStart(widget[2], '0') : String(value)).slice(-widget[2]).split('').map(Number);
+    const spacing = widget.readInt8(13);
+    const numberWidth = digits.length * frames[0].width + (digits.length - 1) * spacing;
+    const align = widget[3] & 3;
+    let x = Math.round(child.x - (align === 2 ? numberWidth / 2 : align === 0 ? numberWidth : 0));
+    for (const digit of digits) {
+      await place(frames[digit], x, child.y);
+      x += frames[digit].width + spacing;
+    }
+    if (widget[19] === 2) await place(decodedImage(widget.readUIntLE(16, 3)), x, child.y);
+  }
+  const bytes = await sharp({ create: { width: slot.width, height: slot.height, channels: 4, background: '#000' } }).composite(layers).raw().toBuffer();
+  return rgba(bytes, slot.width, slot.height);
+}
+
+async function createGroup(slot, choices, additionalSamples = []) {
+  // The firmware draws the menu face at 63% but displays these pictures at
+  // their native size. The positions of the live children stay full-size.
+  const width = Math.round(slot.width * 0.63);
+  const height = Math.round(slot.height * 0.63);
+  const outline = await image(`<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="3" stroke="#ff9900" stroke-width="2" fill="none"/>`, width, height);
+  const refs = [];
+  for (const { name, children } of choices) {
+    const full = await tile(slot, children);
+    for (const values of additionalSamples) await tile(slot, children, { ...samples, ...values });
+    choicePreviews.push({ name, image: full });
+    const small = await sharp(Buffer.from(full.rgba), { raw: { width: full.width, height: full.height, channels: 4 } }).resize(width, height, { fit: 'fill' }).raw().toBuffer();
+    const preview = append(2, encodeRgbaBlock(rgba(small, width, height), true).block);
+    // Older Band 10 choices carry a plain name directly in the first 36 bytes.
+    // This layout is confirmed by the installed Pill Dial example.
+    const bytes = Buffer.alloc(48 + 8 * children.length);
+    bytes.write(name, 0, 35, 'utf8');
+    reference(bytes, 36, preview);
+    bytes.writeUInt16LE(children.length, 40);
+    bytes.writeUInt16LE(0x0004, 42);
+    for (const [index, child] of children.entries()) {
+      const offset = 44 + 8 * index;
+      bytes.writeUInt16LE(child.x, offset);
+      bytes.writeUInt16LE(child.y, offset + 2);
+      reference(bytes, offset + 4, child);
+    }
+    reference(bytes, 44 + 8 * children.length, outline);
+    refs.push(append(9, bytes));
+  }
+  const bytes = Buffer.alloc(4 + 4 * refs.length);
+  bytes.writeUInt32LE(refs.length);
+  refs.forEach((item, index) => reference(bytes, 4 + 4 * index, item));
+  return append(8, bytes);
+}
+
+const health = { x: 13, y: 377, width: 195, height: 39 };
+const activity = { x: 13, y: 425, width: 186, height: 94 };
+const clock = { x: 0, y: 230, width: 212, height: 62 };
+const upper = { x: 13, y: 1, width: 186, height: 74 };
+const date = { x: 0, y: 297, width: 212, height: 31 };
+const healthIds = ['heart', 'heart-rate'];
+const activityIds = ['steps-value', 'runner', 'steps-gauge'];
+const clockIds = ['active-hour-tens', 'active-hour-ones', 'active-colon', 'active-minute-tens', 'active-minute-ones'];
+const upperIds = ['battery-gauge', 'battery-value'];
+const dateIds = ['day', 'date-dot', 'month', 'weekday'];
+const healthChoices = [{ name: 'Heart rate', children: healthIds.map((id) => relative(id, health)) }];
+for (const [name, code, digits] of [['Calories', '0823', 5], ['Stress', '0826', 3], ['Steps', '0821', 6]]) {
+  const label = await image(labelArt(name.toUpperCase(), 96, 24, 17, colors.pink), 96, 30);
+  const number = alternate('heart-rate', code, { digits, noUnit: true, align: 2 });
+  healthChoices.push({ name, children: [{ ...label, x: 2, y: 5 }, { ...number, x: 146, y: 6 }] });
+}
+const kcal = await image(labelArt('kcal', 46, 26, 22, colors.cyan), 46, 31);
+const calorieValue = alternate('steps-value', '0823', { digits: 6 });
+const calorieGauge = alternate('steps-gauge', '1023');
+const lowerBatteryGauge = alternate('steps-gauge', '0841');
+const batteryIcon = await image(`<g fill="none" stroke="${colors.lavender}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="26" height="15" rx="2"/><path d="M34 12v7 M10 15.5h17"/></g>`, 40, 31);
+const activityChoices = [
+  { name: 'Steps', children: activityIds.map((id) => relative(id, activity)) },
+  { name: 'Calories', children: [
+    { ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }, { ...calorieGauge, x: 0, y: 20 },
+  ] },
+  { name: 'Battery', children: [
+    { ...relative('battery-value', activity), x: 54, y: 2 }, { ...batteryIcon, x: 73, y: 36 }, { ...lowerBatteryGauge, x: 0, y: 20 },
+  ] },
+];
+const clockChoices = [{ name: 'Cyan time', children: clockIds.map((id) => relative(id, clock)) }];
+async function recoloredClockSprite(character, colors) {
+  let svg = await readFile(path.join(directory, 'assets', 'svg', 'digits', 'time', `${character}.svg`), 'utf8');
+  svg = svg.replace(/(<linearGradient id="clockFill"[^>]*>)([\s\S]*?)(<\/linearGradient>)/, (_, start, stops, end) => {
+    let index = 0;
+    const updated = stops.replace(/stop-color="#[\da-f]{6}"/gi, () => `stop-color="${colors.gradient[index++]}"`);
+    assert.equal(index, colors.gradient.length);
+    return start + updated + end;
+  });
+  svg = svg.replace(/(<g opacity="[^"]+" filter="url\(#neon\)">)([\s\S]*?)(<\/g>)/, (_, start, glow, end) =>
+    start + glow.replace(/#[\da-f]{6}/gi, colors.glow) + end);
+  svg = svg.replace(/(fill="url\(#clockFill\)"[^>]*?stroke=")#[\da-f]{6}(" stroke-width="2\.6")/gi, `$1${colors.outline}$2`);
+  svg = svg.replace(/stroke="#[\da-f]{6}" stroke-width="1\.6"/gi, `stroke="${colors.highlight}" stroke-width="1.6"`);
+  const width = character === 'colon' ? 15 : 53;
+  const raw = await sharp(Buffer.from(svg), { density: 216 }).resize(width, 62, { fit: 'fill' }).ensureAlpha().raw().toBuffer();
+  return rgba(raw, width, 62);
+}
+const clockPalettes = [
+  ['Magenta time', { gradient: ['#f68bd7', '#ec52ba', '#c9369c'], highlight: '#ffd0ed', glow: '#e650b7', outline: '#66dbe8' }],
+];
+const originalClockProperty = findBlock(7, elements.get(clockIds[0]).referenceIndex);
+const clockMinus = decodedList(originalClockProperty.readUIntLE(8, 3))[10];
+for (const [name, palette] of clockPalettes) {
+  const images = await Promise.all(Array.from({ length: 10 }, (_, index) => recoloredClockSprite(index, palette)));
+  const digitList = append(3, encodeRgbaList([...images, clockMinus], true).block);
+  const colon = append(2, encodeRgbaBlock(await recoloredClockSprite('colon', palette), true).block);
+  const children = clockIds.map((id) => {
+    const position = relative(id, clock);
+    if (id === 'active-colon') return { ...position, ...colon };
+    const source = findBlock(7, position.index).subarray(0, 2).toString('hex');
+    return { ...position, ...alternate(id, source, { imageList: digitList.index }) };
+  });
+  clockChoices.push({ name, children });
+}
+
+const batteryDigits = await Promise.all([...Array.from({ length: 10 }, (_, n) => `${n}`), 'minus'].map(async (name) => {
+  const file = name === 'minus' ? 'assets/runtime/battery/minus.png' : `assets/png/digits/battery/${name}.png`;
+  const { data, info } = await sharp(path.join(directory, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return rgba(data, info.width, info.height);
+}));
+const upperDigits = append(3, encodeRgbaList(batteryDigits, true).block);
+const upperChoices = [{ name: 'Battery', children: upperIds.map((id) => relative(id, upper)) }];
+for (const [name, source, progress, unit] of [['Steps', '0821', '1021', 'steps'], ['Calories', '0823', '1023', 'kcal']]) {
+  const gauge = alternate('battery-gauge', progress);
+  const value = alternate('heart-rate', source, { digits: 6, noUnit: true, align: 2, imageList: upperDigits.index });
+  const caption = await image(labelArt(unit.toUpperCase(), 64, 15, 13, colors.lavender), 64, 18);
+  upperChoices.push({ name, children: [{ ...gauge, x: 0, y: 0 }, { ...value, x: 93, y: 27 }, { ...caption, x: 61, y: 53 }] });
+}
+
+const dayPart = { child: relative('day', date), width: 36 };
+const monthPart = { child: relative('month', date), width: 36 };
+const dotPart = { child: relative('date-dot', date), width: 9 };
+const weekdayPart = { child: relative('weekday', date), width: 76 };
+const yearPart = { child: alternate('day', '0812', { digits: 4 }), width: 72 };
+const slashPart = { child: await image(`<path d="M1 22 L7 6" stroke="${colors.pink}" stroke-width="1.7" stroke-linecap="square"/>`, 9, 31), width: 9 };
+const dashPart = { child: await image(`<path d="M1 14 H7" stroke="${colors.pink}" stroke-width="1.7" stroke-linecap="square"/>`, 9, 31), width: 9 };
+const weekdayGap = { width: 15 };
+const textMonthGap = { width: 8 };
+
+function dateRow(parts) {
+  const width = parts.reduce((sum, part) => sum + part.width, 0);
+  let x = Math.floor((date.width - width) / 2);
+  return parts.flatMap((part) => {
+    const child = part.child ? [{ ...part.child, x, y: 0 }] : [];
+    x += part.width;
+    return child;
+  });
+}
+
+const monthAbbreviations = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const monthFrames = await Promise.all(monthAbbreviations.map(async (name) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="31">${labelArt(name, 60, 25, 20, colors.pink)}</svg>`;
+  return rgba(await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer(), 60, 31);
+}));
+const monthList = append(3, encodeRgbaList(monthFrames, true).block);
+const monthProperty = Buffer.alloc(16 + 12 * 4);
+findBlock(7, elements.get('weekday').referenceIndex).copy(monthProperty, 0, 0, 16);
+Buffer.from('1012', 'hex').copy(monthProperty, 0);
+monthProperty.writeUIntLE(monthList.index, 8, 3);
+for (let index = 0; index < 12; index++) monthProperty.writeUInt16LE(index + 1, 16 + index * 4);
+const monthNamePart = { child: append(7, monthProperty), width: 60 };
+const dateChoices = [{ name: 'DD.MM Weekday', children: dateIds.map((id) => relative(id, date)) }];
+for (const [name, parts] of [
+  ['DD/MM Weekday', [dayPart, slashPart, monthPart, weekdayGap, weekdayPart]],
+  ['MM/DD Weekday', [monthPart, slashPart, dayPart, weekdayGap, weekdayPart]],
+  ['DD.MM.YYYY', [dayPart, dotPart, monthPart, dotPart, yearPart]],
+  ['DD/MM/YYYY', [dayPart, slashPart, monthPart, slashPart, yearPart]],
+  ['MM/DD/YYYY', [monthPart, slashPart, dayPart, slashPart, yearPart]],
+  ['DD-MM-YYYY', [dayPart, dashPart, monthPart, dashPart, yearPart]],
+  ['YYYY-MM-DD', [yearPart, dashPart, monthPart, dashPart, dayPart]],
+  ['DD MMM Weekday', [dayPart, textMonthGap, monthNamePart, weekdayGap, weekdayPart]],
+  ['MMM DD Weekday', [monthNamePart, textMonthGap, dayPart, weekdayGap, weekdayPart]],
+]) dateChoices.push({ name, children: dateRow(parts) });
+
+const wideValues = { '0821': 999999, '0822': 199, '0823': 99999, '0826': 100, '1021': 100, '1023': 100, '0841': 100 };
+const zeroValues = { '0821': 0, '0822': 0, '0823': 0, '0826': 0, '1021': 0, '1023': 0, '0841': 0 };
+const upperGroup = await createGroup(upper, upperChoices, [wideValues, zeroValues]);
+const clockGroup = await createGroup(clock, clockChoices, [
+  { '0a11': 2, '0911': 3, '1211': 5, '1111': 9 },
+  { '0a11': 0, '0911': 0, '1211': 0, '1111': 0 },
+]);
+const dateGroup = await createGroup(date, dateChoices, Array.from({ length: 12 }, (_, index) => ({
+  '1012': index + 1, '1812': index % 2 ? 31 : 1, '2012': index % 7, '0812': 2099,
+})));
+const healthGroup = await createGroup(health, healthChoices, [wideValues, zeroValues]);
+const activityGroup = await createGroup(activity, activityChoices, [wideValues, zeroValues]);
+
+function placeholder(slot, group) {
+  const bytes = Buffer.alloc(16);
+  reference(bytes, 0, group);
+  bytes.writeUInt16LE(slot.x, 4);
+  bytes.writeUInt16LE(slot.y, 6);
+  return bytes;
+}
+
+const firstHealth = elements.get(healthIds[0]).index;
+const firstActivity = elements.get(activityIds[0]).index;
+const firstClock = elements.get(clockIds[0]).index;
+const firstUpper = elements.get(upperIds[0]).index;
+const firstDate = elements.get(dateIds[0]).index;
+const removed = new Set([...healthIds, ...activityIds, ...clockIds, ...upperIds, ...dateIds].map((id) => elements.get(id).index));
+const newElements = [];
+for (const element of inspected.faces[0].elements) {
+  if (element.index === firstHealth) newElements.push(placeholder(health, healthGroup));
+  if (element.index === firstActivity) newElements.push(placeholder(activity, activityGroup));
+  if (element.index === firstClock) newElements.push(placeholder(clock, clockGroup));
+  if (element.index === firstUpper) newElements.push(placeholder(upper, upperGroup));
+  if (element.index === firstDate) newElements.push(placeholder(date, dateGroup));
+  if (!removed.has(element.index)) newElements.push(normal[0][element.index].bytes);
+}
+normal[0] = newElements.map((bytes, index) => ({ bytes, index, type: 0 }));
+
+const optimization = await optimizeFaceResources(normal);
+console.log('Native resource optimization:', JSON.stringify(optimization));
+
+// Relocate existing original blocks and newly created resources. All internal
+// references are section indexes, so only descriptor and header offsets change.
+const previewOffset = inspected.header.previewOffset;
+const preview = binary.subarray(previewOffset, previewOffset + 12 + binary.readUInt32LE(previewOffset + 8));
+const main = Buffer.from(binary.subarray(0, headerSize));
+main.writeUInt16LE(6, 30); // Gear menu, standard short Band 10 headers.
+main.fill(0, 40, 49);
+// Keep the refined customizable face separate from the original custom face.
+main.write('261219109', 40, 'ascii');
+main.fill(0, 104, 164);
+main.write('Synthwave Angular Refined Custom', 104, 'utf8');
+const headers = inspected.faces.map((face) => Buffer.from(binary.subarray(face.header.offset, face.header.offset + faceHeaderSize)));
+const parts = [main, ...headers];
+let offset = parts.reduce((sum, item) => sum + item.length, 0);
+for (const [index, sections] of [normal, aod].entries()) {
+  const header = headers[index];
+  const descriptorTables = [];
+  for (let type = 0; type < sectionCount; type++) {
+    const descriptors = Buffer.alloc(sections[type].length * 16);
+    header.writeUInt32LE(sections[type].length, 8 + 8 * type);
+    header.writeUInt32LE(offset, 12 + 8 * type);
+    descriptorTables.push(descriptors);
+    parts.push(descriptors);
+    offset += descriptors.length;
+  }
+  const writeSection = (type) => {
+    for (const [i, block] of sections[type].entries()) {
+      const descriptor = descriptorTables[type];
+      const start = i * 16;
+      reference(descriptor, start, block);
+      descriptor.writeUInt32LE(offset, start + 8);
+      descriptor.writeUInt32LE(block.bytes.length, start + 12);
+      parts.push(block.bytes);
+      offset += block.bytes.length;
+    }
+  };
+  for (const type of [0, 1, 4, 5, 6, 7, 8, 9]) writeSection(type);
+  if (index === 0) {
+    main.writeUInt32LE(offset, 32);
+    header.writeUInt32LE(offset, 4);
+    parts.push(preview);
+    offset += preview.length;
+  } else header.writeUInt32LE(0, 4);
+  for (const type of [2, 3]) writeSection(type);
+}
+const result = Buffer.concat(parts);
+assert.equal(result.length, offset);
+const checked = inspectWatchFace(result);
+assert.equal(checked.header.id, '261219109');
+assert.equal(checked.header.styleCount, 6);
+assert.deepEqual(checked.warnings, []);
+assert.equal(checked.faces[0].elements.filter((element) => element.referenceType === 8).length, 5);
+assert.equal(checked.faces[0].definitions.filter((definition) => definition.type === 9).length, 22);
+await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
+await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
+const previewLayers = [];
+let previewY = 10;
+for (const choice of choicePreviews) {
+  const label = textPath(choice.name, 3, 21, { size: 15, fill: '#e5e9f5', weight: 500 });
+  previewLayers.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="155" height="30">${label}</svg>`), left: 10, top: previewY + Math.floor((choice.image.height - 30) / 2) });
+  previewLayers.push({ input: await png(choice.image), left: 170, top: previewY });
+  previewY += choice.image.height + 12;
+}
+await sharp({ create: { width: 392, height: previewY, channels: 4, background: '#191820' } })
+  .composite(previewLayers).png().toFile(path.join(directory, 'build', 'preview-customization.png'));
+console.log(`Customizable face built: ${result.length} bytes, 5 slots, 22 choices.`);
