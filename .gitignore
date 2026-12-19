@@ -1,0 +1,5 @@
+/.codex-attachments/
+/projects/*/build/
+node_modules/
+.env
+*.log

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="53" height="62" preserveAspectRatio="none" viewBox="0 0 51 58">
+<defs>
+  <linearGradient id="sun" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ff93e3"/><stop offset=".34" stop-color="#ff31ca"/><stop offset="1" stop-color="#be087d"/></linearGradient>
+  <linearGradient id="sunBlue" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#a9cfff"/><stop offset=".34" stop-color="#408dff"/><stop offset="1" stop-color="#173cc9"/></linearGradient>
+  <linearGradient id="sunDay" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".4" stop-color="#ffc84b"/><stop offset="1" stop-color="#f97586"/></linearGradient>
+  <linearGradient id="sunDawn" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffc0c6"/><stop offset=".5" stop-color="#ff6d97"/><stop offset="1" stop-color="#d329be"/></linearGradient>
+  <linearGradient id="cloud" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#030d17"/><stop offset=".65" stop-color="#080611"/><stop offset="1" stop-color="#712157"/></linearGradient>
+  <linearGradient id="cyan" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#abffff"/><stop offset=".36" stop-color="#10e5ff"/><stop offset="1" stop-color="#00cfff"/></linearGradient>
+  <linearGradient id="clockFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#28ebff"/><stop offset=".55" stop-color="#10e5ff"/><stop offset="1" stop-color="#00cfff"/></linearGradient>
+  <linearGradient id="pink" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ff7fda"/><stop offset=".5" stop-color="#ff16c2"/><stop offset="1" stop-color="#d7099f"/></linearGradient>
+  <radialGradient id="sky" cx="50%" cy="47%" r="65%"><stop stop-color="#200a28"/><stop offset=".47" stop-color="#0b0611"/><stop offset="1" stop-color="#020203"/></radialGradient>
+  <radialGradient id="horizonGlow"><stop stop-color="#fff"/><stop offset=".15" stop-color="#fff"/><stop offset=".38" stop-color="#5fe6ff" stop-opacity=".85"/><stop offset=".58" stop-color="#ed30c6" stop-opacity=".42"/><stop offset="1" stop-color="#e322c1" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sunHalo"><stop stop-color="#ff38b7" stop-opacity=".4"/><stop offset=".7" stop-color="#ee119f" stop-opacity=".12"/><stop offset="1" stop-color="#ee119f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sunBlueHalo"><stop stop-color="#397dff" stop-opacity=".4"/><stop offset=".7" stop-color="#2455ee" stop-opacity=".12"/><stop offset="1" stop-color="#2455ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#62216b"/><stop offset=".22" stop-color="#341641"/><stop offset=".48" stop-color="#17101f"/><stop offset=".78" stop-color="#361641"/><stop offset="1" stop-color="#602071"/></linearGradient>
+  <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="neon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.7"/></filter>
+  <clipPath id="pill"><rect x="1" y="1" width="210" height="518" rx="105"/></clipPath>
+</defs><g transform="matrix(1 0 -0.13 1 11 0)"><g opacity=".35" filter="url(#neon)"><path d="M8 11 L19 3 H29 V55 H21 V16 L8 23 Z" fill="#10e5ff" fill-rule="evenodd" stroke="#10e5ff" stroke-width="3.6" stroke-linejoin="bevel" paint-order="stroke fill"/></g><path d="M8 11 L19 3 H29 V55 H21 V16 L8 23 Z" fill="url(#clockFill)" fill-rule="evenodd" stroke="#ff11bb" stroke-width="3.6" stroke-linejoin="bevel" paint-order="stroke fill"/><path d="M8 11 L19 3 H29 V55 H21 V16 L8 23 Z" fill="url(#clockFill)" fill-rule="evenodd" stroke="#99f5ff" stroke-width="1.6" stroke-linejoin="bevel" paint-order="stroke fill"/></g></svg>

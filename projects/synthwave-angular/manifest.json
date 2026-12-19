@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "id": "261219106",
+  "name": "Synthwave Angular",
+  "author": "Custom",
+  "version": "1.0.0",
+  "description": "Neon synthwave landscape with chamfered double-outline clock numerals and italic synthwave readouts.",
+  "device": "xiaomi-smart-band-10",
+  "preview": "generated",
+  "output": "synthwave-angular",
+  "compiler": { "target": "native", "imageCompression": true }
+}

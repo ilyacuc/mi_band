@@ -1,0 +1,1599 @@
+{
+  "formatVersion": 1,
+  "canvas": {
+    "width": 212,
+    "height": 520,
+    "clip": "pill"
+  },
+  "assets": {
+    "digitSets": {
+      "time": {
+        "digits": [
+          "assets/png/digits/time/0.png",
+          "assets/png/digits/time/1.png",
+          "assets/png/digits/time/2.png",
+          "assets/png/digits/time/3.png",
+          "assets/png/digits/time/4.png",
+          "assets/png/digits/time/5.png",
+          "assets/png/digits/time/6.png",
+          "assets/png/digits/time/7.png",
+          "assets/png/digits/time/8.png",
+          "assets/png/digits/time/9.png"
+        ],
+        "minus": "assets/runtime/time/minus.png"
+      },
+      "battery": {
+        "digits": [
+          "assets/png/digits/battery/0.png",
+          "assets/png/digits/battery/1.png",
+          "assets/png/digits/battery/2.png",
+          "assets/png/digits/battery/3.png",
+          "assets/png/digits/battery/4.png",
+          "assets/png/digits/battery/5.png",
+          "assets/png/digits/battery/6.png",
+          "assets/png/digits/battery/7.png",
+          "assets/png/digits/battery/8.png",
+          "assets/png/digits/battery/9.png"
+        ],
+        "minus": "assets/runtime/battery/minus.png"
+      },
+      "temperature": {
+        "digits": [
+          "assets/png/digits/temperature/0.png",
+          "assets/png/digits/temperature/1.png",
+          "assets/png/digits/temperature/2.png",
+          "assets/png/digits/temperature/3.png",
+          "assets/png/digits/temperature/4.png",
+          "assets/png/digits/temperature/5.png",
+          "assets/png/digits/temperature/6.png",
+          "assets/png/digits/temperature/7.png",
+          "assets/png/digits/temperature/8.png",
+          "assets/png/digits/temperature/9.png"
+        ],
+        "minus": "assets/runtime/temperature/minus.png"
+      },
+      "date": {
+        "digits": [
+          "assets/png/digits/date/0.png",
+          "assets/png/digits/date/1.png",
+          "assets/png/digits/date/2.png",
+          "assets/png/digits/date/3.png",
+          "assets/png/digits/date/4.png",
+          "assets/png/digits/date/5.png",
+          "assets/png/digits/date/6.png",
+          "assets/png/digits/date/7.png",
+          "assets/png/digits/date/8.png",
+          "assets/png/digits/date/9.png"
+        ],
+        "minus": "assets/runtime/date/minus.png"
+      },
+      "heart": {
+        "digits": [
+          "assets/png/digits/heart/0.png",
+          "assets/png/digits/heart/1.png",
+          "assets/png/digits/heart/2.png",
+          "assets/png/digits/heart/3.png",
+          "assets/png/digits/heart/4.png",
+          "assets/png/digits/heart/5.png",
+          "assets/png/digits/heart/6.png",
+          "assets/png/digits/heart/7.png",
+          "assets/png/digits/heart/8.png",
+          "assets/png/digits/heart/9.png"
+        ],
+        "minus": "assets/runtime/heart/minus.png"
+      },
+      "steps": {
+        "digits": [
+          "assets/png/digits/steps/0.png",
+          "assets/png/digits/steps/1.png",
+          "assets/png/digits/steps/2.png",
+          "assets/png/digits/steps/3.png",
+          "assets/png/digits/steps/4.png",
+          "assets/png/digits/steps/5.png",
+          "assets/png/digits/steps/6.png",
+          "assets/png/digits/steps/7.png",
+          "assets/png/digits/steps/8.png",
+          "assets/png/digits/steps/9.png"
+        ],
+        "minus": "assets/runtime/steps/minus.png"
+      },
+      "aod": {
+        "digits": [
+          "assets/runtime/aod/0.png",
+          "assets/runtime/aod/1.png",
+          "assets/runtime/aod/2.png",
+          "assets/runtime/aod/3.png",
+          "assets/runtime/aod/4.png",
+          "assets/runtime/aod/5.png",
+          "assets/runtime/aod/6.png",
+          "assets/runtime/aod/7.png",
+          "assets/runtime/aod/8.png",
+          "assets/runtime/aod/9.png"
+        ],
+        "minus": "assets/runtime/aod/minus.png"
+      },
+      "heart-85x100": {
+        "digits": [
+          "assets/editor/d3845d92620a49ac97ad-15x30.png",
+          "assets/editor/81ceed283ef6adfe6119-15x30.png",
+          "assets/editor/3de1341cbbb1ca1d381d-15x30.png",
+          "assets/editor/68746e6fc818ad6eb8ae-15x30.png",
+          "assets/editor/f259e19c3995736eb43d-15x30.png",
+          "assets/editor/0fb7a0fc6a0fc8063a2b-15x30.png",
+          "assets/editor/889985f2476d386a77a5-15x30.png",
+          "assets/editor/8237ec137e82f466c82a-15x30.png",
+          "assets/editor/6b4e19f8587587bc12d8-15x30.png",
+          "assets/editor/127ee90082549ac6e1e6-15x30.png"
+        ],
+        "minus": "assets/editor/1caf9bd18b14e097856c-15x30.png"
+      }
+    }
+  },
+  "normal": {
+    "background": "#000000",
+    "widgets": [
+      {
+        "id": "background",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "allowOverlap": true,
+        "type": "image",
+        "asset": "assets/png/background.png"
+      },
+      {
+        "id": "battery-gauge",
+        "x": 13,
+        "y": 1,
+        "z": 1,
+        "allowOverlap": true,
+        "type": "image-list",
+        "source": "battery",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/gauges/battery/00.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/runtime/gauges/battery/01.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/runtime/gauges/battery/02.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/runtime/gauges/battery/03.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/runtime/gauges/battery/04.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/runtime/gauges/battery/05.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/runtime/gauges/battery/06.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/runtime/gauges/battery/07.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/runtime/gauges/battery/08.png"
+          },
+          {
+            "value": 36,
+            "asset": "assets/runtime/gauges/battery/09.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/runtime/gauges/battery/10.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/runtime/gauges/battery/11.png"
+          },
+          {
+            "value": 48,
+            "asset": "assets/runtime/gauges/battery/12.png"
+          },
+          {
+            "value": 52,
+            "asset": "assets/runtime/gauges/battery/13.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/runtime/gauges/battery/14.png"
+          },
+          {
+            "value": 60,
+            "asset": "assets/runtime/gauges/battery/15.png"
+          },
+          {
+            "value": 64,
+            "asset": "assets/runtime/gauges/battery/16.png"
+          },
+          {
+            "value": 68,
+            "asset": "assets/runtime/gauges/battery/17.png"
+          },
+          {
+            "value": 72,
+            "asset": "assets/runtime/gauges/battery/18.png"
+          },
+          {
+            "value": 76,
+            "asset": "assets/runtime/gauges/battery/19.png"
+          },
+          {
+            "value": 80,
+            "asset": "assets/runtime/gauges/battery/20.png"
+          },
+          {
+            "value": 84,
+            "asset": "assets/runtime/gauges/battery/21.png"
+          },
+          {
+            "value": 88,
+            "asset": "assets/runtime/gauges/battery/22.png"
+          },
+          {
+            "value": 92,
+            "asset": "assets/runtime/gauges/battery/23.png"
+          },
+          {
+            "value": 96,
+            "asset": "assets/runtime/gauges/battery/24.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/runtime/gauges/battery/25.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "battery-value",
+        "x": 67,
+        "y": 35,
+        "z": 2,
+        "type": "image-list",
+        "source": "battery",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/battery/value/000.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/runtime/battery/value/001.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/runtime/battery/value/002.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/runtime/battery/value/003.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/runtime/battery/value/004.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/runtime/battery/value/005.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/runtime/battery/value/006.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/runtime/battery/value/007.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/runtime/battery/value/008.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/runtime/battery/value/009.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/runtime/battery/value/010.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/runtime/battery/value/011.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/runtime/battery/value/012.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/runtime/battery/value/013.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/runtime/battery/value/014.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/runtime/battery/value/015.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/runtime/battery/value/016.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/runtime/battery/value/017.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/runtime/battery/value/018.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/runtime/battery/value/019.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/runtime/battery/value/020.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/runtime/battery/value/021.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/runtime/battery/value/022.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/runtime/battery/value/023.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/runtime/battery/value/024.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/runtime/battery/value/025.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/runtime/battery/value/026.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/runtime/battery/value/027.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/runtime/battery/value/028.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/runtime/battery/value/029.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/runtime/battery/value/030.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/runtime/battery/value/031.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/runtime/battery/value/032.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/runtime/battery/value/033.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/runtime/battery/value/034.png"
+          },
+          {
+            "value": 35,
+            "asset": "assets/runtime/battery/value/035.png"
+          },
+          {
+            "value": 36,
+            "asset": "assets/runtime/battery/value/036.png"
+          },
+          {
+            "value": 37,
+            "asset": "assets/runtime/battery/value/037.png"
+          },
+          {
+            "value": 38,
+            "asset": "assets/runtime/battery/value/038.png"
+          },
+          {
+            "value": 39,
+            "asset": "assets/runtime/battery/value/039.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/runtime/battery/value/040.png"
+          },
+          {
+            "value": 41,
+            "asset": "assets/runtime/battery/value/041.png"
+          },
+          {
+            "value": 42,
+            "asset": "assets/runtime/battery/value/042.png"
+          },
+          {
+            "value": 43,
+            "asset": "assets/runtime/battery/value/043.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/runtime/battery/value/044.png"
+          },
+          {
+            "value": 45,
+            "asset": "assets/runtime/battery/value/045.png"
+          },
+          {
+            "value": 46,
+            "asset": "assets/runtime/battery/value/046.png"
+          },
+          {
+            "value": 47,
+            "asset": "assets/runtime/battery/value/047.png"
+          },
+          {
+            "value": 48,
+            "asset": "assets/runtime/battery/value/048.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/runtime/battery/value/049.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/runtime/battery/value/050.png"
+          },
+          {
+            "value": 51,
+            "asset": "assets/runtime/battery/value/051.png"
+          },
+          {
+            "value": 52,
+            "asset": "assets/runtime/battery/value/052.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/runtime/battery/value/053.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/runtime/battery/value/054.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/runtime/battery/value/055.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/runtime/battery/value/056.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/runtime/battery/value/057.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/runtime/battery/value/058.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/runtime/battery/value/059.png"
+          },
+          {
+            "value": 60,
+            "asset": "assets/runtime/battery/value/060.png"
+          },
+          {
+            "value": 61,
+            "asset": "assets/runtime/battery/value/061.png"
+          },
+          {
+            "value": 62,
+            "asset": "assets/runtime/battery/value/062.png"
+          },
+          {
+            "value": 63,
+            "asset": "assets/runtime/battery/value/063.png"
+          },
+          {
+            "value": 64,
+            "asset": "assets/runtime/battery/value/064.png"
+          },
+          {
+            "value": 65,
+            "asset": "assets/runtime/battery/value/065.png"
+          },
+          {
+            "value": 66,
+            "asset": "assets/runtime/battery/value/066.png"
+          },
+          {
+            "value": 67,
+            "asset": "assets/runtime/battery/value/067.png"
+          },
+          {
+            "value": 68,
+            "asset": "assets/runtime/battery/value/068.png"
+          },
+          {
+            "value": 69,
+            "asset": "assets/runtime/battery/value/069.png"
+          },
+          {
+            "value": 70,
+            "asset": "assets/runtime/battery/value/070.png"
+          },
+          {
+            "value": 71,
+            "asset": "assets/runtime/battery/value/071.png"
+          },
+          {
+            "value": 72,
+            "asset": "assets/runtime/battery/value/072.png"
+          },
+          {
+            "value": 73,
+            "asset": "assets/runtime/battery/value/073.png"
+          },
+          {
+            "value": 74,
+            "asset": "assets/runtime/battery/value/074.png"
+          },
+          {
+            "value": 75,
+            "asset": "assets/runtime/battery/value/075.png"
+          },
+          {
+            "value": 76,
+            "asset": "assets/runtime/battery/value/076.png"
+          },
+          {
+            "value": 77,
+            "asset": "assets/runtime/battery/value/077.png"
+          },
+          {
+            "value": 78,
+            "asset": "assets/runtime/battery/value/078.png"
+          },
+          {
+            "value": 79,
+            "asset": "assets/runtime/battery/value/079.png"
+          },
+          {
+            "value": 80,
+            "asset": "assets/runtime/battery/value/080.png"
+          },
+          {
+            "value": 81,
+            "asset": "assets/runtime/battery/value/081.png"
+          },
+          {
+            "value": 82,
+            "asset": "assets/runtime/battery/value/082.png"
+          },
+          {
+            "value": 83,
+            "asset": "assets/runtime/battery/value/083.png"
+          },
+          {
+            "value": 84,
+            "asset": "assets/runtime/battery/value/084.png"
+          },
+          {
+            "value": 85,
+            "asset": "assets/runtime/battery/value/085.png"
+          },
+          {
+            "value": 86,
+            "asset": "assets/runtime/battery/value/086.png"
+          },
+          {
+            "value": 87,
+            "asset": "assets/runtime/battery/value/087.png"
+          },
+          {
+            "value": 88,
+            "asset": "assets/runtime/battery/value/088.png"
+          },
+          {
+            "value": 89,
+            "asset": "assets/runtime/battery/value/089.png"
+          },
+          {
+            "value": 90,
+            "asset": "assets/runtime/battery/value/090.png"
+          },
+          {
+            "value": 91,
+            "asset": "assets/runtime/battery/value/091.png"
+          },
+          {
+            "value": 92,
+            "asset": "assets/runtime/battery/value/092.png"
+          },
+          {
+            "value": 93,
+            "asset": "assets/runtime/battery/value/093.png"
+          },
+          {
+            "value": 94,
+            "asset": "assets/runtime/battery/value/094.png"
+          },
+          {
+            "value": 95,
+            "asset": "assets/runtime/battery/value/095.png"
+          },
+          {
+            "value": 96,
+            "asset": "assets/runtime/battery/value/096.png"
+          },
+          {
+            "value": 97,
+            "asset": "assets/runtime/battery/value/097.png"
+          },
+          {
+            "value": 98,
+            "asset": "assets/runtime/battery/value/098.png"
+          },
+          {
+            "value": 99,
+            "asset": "assets/runtime/battery/value/099.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/runtime/battery/value/100.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "weather-sun",
+        "x": 2,
+        "y": 75,
+        "z": 3,
+        "allowOverlap": true,
+        "type": "image-list",
+        "source": "hour",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/png/weather/clear_blue.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/png/weather/clear.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/png/weather/clear_blue.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "weather-scene",
+        "x": 2,
+        "y": 75,
+        "z": 4,
+        "allowOverlap": true,
+        "type": "image-list",
+        "source": "weatherCondition",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/weather/transparent.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/png/weather/cloud_overlay.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/runtime/weather/cover-cloudy.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/runtime/weather/cover-thunderstorm.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/runtime/weather/cover-snow.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/runtime/weather/transparent.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/runtime/weather/transparent.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/runtime/weather/cover-fog.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/runtime/weather/transparent.png"
+          },
+          {
+            "value": 99,
+            "asset": "assets/runtime/weather/transparent.png"
+          },
+          {
+            "value": 301,
+            "asset": "assets/runtime/weather/cover-rain.png"
+          },
+          {
+            "value": 302,
+            "asset": "assets/runtime/weather/transparent.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "landscape",
+        "x": 0,
+        "y": 169,
+        "z": 5,
+        "allowOverlap": true,
+        "type": "image",
+        "asset": "assets/png/landscape.png"
+      },
+      {
+        "id": "temperature",
+        "x": 188,
+        "y": 73,
+        "z": 6,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "temperatureC",
+        "digitSet": "temperature",
+        "digits": 2,
+        "align": "right",
+        "spacing": 0,
+        "leadingZero": false,
+        "unitAsset": "assets/png/digits/temperature/degree.png"
+      },
+      {
+        "id": "temperature-missing",
+        "x": 125,
+        "y": 73,
+        "z": 7,
+        "allowOverlap": true,
+        "type": "image-list",
+        "source": "weatherCondition",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/runtime/weather/temperature-missing.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/runtime/weather/temperature-missing.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/runtime/weather/temperature-missing.png"
+          },
+          {
+            "value": 99,
+            "asset": "assets/runtime/weather/temperature-missing.png"
+          },
+          {
+            "value": 301,
+            "asset": "assets/runtime/weather/temperature-transparent.png"
+          },
+          {
+            "value": 302,
+            "asset": "assets/runtime/weather/temperature-missing.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "active-hour-tens",
+        "x": 1,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "hourHigh",
+        "digitSet": "time",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "active-hour-ones",
+        "x": 46,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "hourLow",
+        "digitSet": "time",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "active-colon",
+        "x": 96,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "image",
+        "asset": "assets/png/digits/time/colon.png"
+      },
+      {
+        "id": "active-minute-tens",
+        "x": 105,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "minuteHigh",
+        "digitSet": "time",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "active-minute-ones",
+        "x": 154,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "minuteLow",
+        "digitSet": "time",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "day",
+        "x": 27,
+        "y": 295,
+        "z": 11,
+        "type": "number",
+        "source": "day",
+        "digitSet": "date",
+        "digits": 2,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "date-dot",
+        "x": 63,
+        "y": 295,
+        "z": 11,
+        "type": "image",
+        "asset": "assets/png/digits/date/dot.png"
+      },
+      {
+        "id": "month",
+        "x": 72,
+        "y": 295,
+        "z": 11,
+        "type": "number",
+        "source": "month",
+        "digitSet": "date",
+        "digits": 2,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "weekday",
+        "x": 113,
+        "y": 295,
+        "z": 11,
+        "type": "image-list",
+        "source": "weekday",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/png/labels/weekday_SUN.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/png/labels/weekday_MON.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/png/labels/weekday_TUE.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/png/labels/weekday_WED.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/png/labels/weekday_THU.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/png/labels/weekday_FRI.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/png/labels/weekday_SAT.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "ecg",
+        "x": 14,
+        "y": 378,
+        "z": 12,
+        "type": "image",
+        "asset": "assets/png/icons/ecg.png"
+      },
+      {
+        "id": "heart",
+        "x": 90,
+        "y": 381,
+        "z": 12,
+        "type": "image",
+        "asset": "assets/png/icons/heart.png"
+      },
+      {
+        "id": "heart-rate",
+        "x": 124,
+        "y": 383,
+        "z": 12,
+        "type": "number",
+        "source": "heartRate",
+        "digitSet": "heart-85x100",
+        "digits": 3,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": false,
+        "unitAsset": "assets/editor/33eec86e048e4261c4af-36x30.png"
+      },
+      {
+        "id": "steps-value",
+        "x": 107,
+        "y": 427,
+        "z": 13,
+        "type": "number",
+        "source": "steps",
+        "digitSet": "steps",
+        "digits": 6,
+        "align": "center",
+        "spacing": 0,
+        "leadingZero": false
+      },
+      {
+        "id": "runner",
+        "x": 86,
+        "y": 461,
+        "z": 14,
+        "type": "image",
+        "asset": "assets/editor/6e5db5af249e236c69c4-40x31.png"
+      },
+      {
+        "id": "steps-gauge",
+        "x": 13,
+        "y": 445,
+        "z": 15,
+        "allowOverlap": true,
+        "type": "image-list",
+        "source": "stepProgress",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/gauges/steps/00.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/runtime/gauges/steps/01.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/runtime/gauges/steps/02.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/runtime/gauges/steps/03.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/runtime/gauges/steps/04.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/runtime/gauges/steps/05.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/runtime/gauges/steps/06.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/runtime/gauges/steps/07.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/runtime/gauges/steps/08.png"
+          },
+          {
+            "value": 36,
+            "asset": "assets/runtime/gauges/steps/09.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/runtime/gauges/steps/10.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/runtime/gauges/steps/11.png"
+          },
+          {
+            "value": 48,
+            "asset": "assets/runtime/gauges/steps/12.png"
+          },
+          {
+            "value": 52,
+            "asset": "assets/runtime/gauges/steps/13.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/runtime/gauges/steps/14.png"
+          },
+          {
+            "value": 60,
+            "asset": "assets/runtime/gauges/steps/15.png"
+          },
+          {
+            "value": 64,
+            "asset": "assets/runtime/gauges/steps/16.png"
+          },
+          {
+            "value": 68,
+            "asset": "assets/runtime/gauges/steps/17.png"
+          },
+          {
+            "value": 72,
+            "asset": "assets/runtime/gauges/steps/18.png"
+          },
+          {
+            "value": 76,
+            "asset": "assets/runtime/gauges/steps/19.png"
+          },
+          {
+            "value": 80,
+            "asset": "assets/runtime/gauges/steps/20.png"
+          },
+          {
+            "value": 84,
+            "asset": "assets/runtime/gauges/steps/21.png"
+          },
+          {
+            "value": 88,
+            "asset": "assets/runtime/gauges/steps/22.png"
+          },
+          {
+            "value": 92,
+            "asset": "assets/runtime/gauges/steps/23.png"
+          },
+          {
+            "value": 96,
+            "asset": "assets/runtime/gauges/steps/24.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/runtime/gauges/steps/25.png"
+          }
+        ],
+        "fallback": "floor"
+      },
+      {
+        "id": "shooting-star",
+        "x": 108,
+        "y": 106,
+        "z": 3,
+        "allowOverlap": true,
+        "label": "Падающая звезда",
+        "type": "animation",
+        "frames": [
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/0.png",
+          "assets/runtime/animation/star/1.png",
+          "assets/runtime/animation/star/2.png",
+          "assets/runtime/animation/star/3.png",
+          "assets/runtime/animation/star/4.png",
+          "assets/runtime/animation/star/5.png",
+          "assets/runtime/animation/star/6.png",
+          "assets/runtime/animation/star/7.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png",
+          "assets/runtime/animation/star/empty.png"
+        ],
+        "intervalMs": 200,
+        "repeat": 0
+      },
+      {
+        "id": "horizon-twinkle",
+        "x": 86,
+        "y": 195,
+        "z": 6,
+        "allowOverlap": true,
+        "label": "Мерцание горизонта",
+        "type": "animation",
+        "frames": [
+          "assets/runtime/animation/horizon/00.png",
+          "assets/runtime/animation/horizon/01.png",
+          "assets/runtime/animation/horizon/02.png",
+          "assets/runtime/animation/horizon/03.png",
+          "assets/runtime/animation/horizon/04.png",
+          "assets/runtime/animation/horizon/05.png",
+          "assets/runtime/animation/horizon/06.png",
+          "assets/runtime/animation/horizon/07.png",
+          "assets/runtime/animation/horizon/08.png",
+          "assets/runtime/animation/horizon/09.png",
+          "assets/runtime/animation/horizon/10.png",
+          "assets/runtime/animation/horizon/11.png"
+        ],
+        "intervalMs": 500,
+        "repeat": 0
+      }
+    ]
+  },
+  "aod": {
+    "background": "#000000",
+    "widgets": [
+      {
+        "id": "aod-hour-tens",
+        "x": 1,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "hourHigh",
+        "digitSet": "aod",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "aod-hour-ones",
+        "x": 46,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "hourLow",
+        "digitSet": "aod",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "aod-colon",
+        "x": 96,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "image",
+        "asset": "assets/runtime/aod/colon.png"
+      },
+      {
+        "id": "aod-minute-tens",
+        "x": 105,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "minuteHigh",
+        "digitSet": "aod",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      },
+      {
+        "id": "aod-minute-ones",
+        "x": 154,
+        "y": 229,
+        "z": 10,
+        "allowOverlap": true,
+        "type": "number",
+        "source": "minuteLow",
+        "digitSet": "aod",
+        "digits": 1,
+        "align": "left",
+        "spacing": 0,
+        "leadingZero": true
+      }
+    ],
+    "enabled": true
+  }
+}

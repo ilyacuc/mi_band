@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор циферблатов</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">◷</div><div><h1 id="project-name">Циферблаты</h1><p>Xiaomi Smart Band 10 · 212 × 520 px</p></div></div>
+    <div class="actions">
+      <label class="project-picker"><span>Проект</span><select id="project-select" aria-label="Выбрать проект" disabled></select></label>
+      <button id="undo" title="Ctrl+Z">↶ <span>Отменить</span></button>
+      <button id="redo" title="Ctrl+Y">↷ <span>Повторить</span></button>
+      <button id="save">Сохранить</button>
+      <button id="build" class="primary">Сохранить и собрать</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="panel layers-panel">
+      <div class="panel-title"><h2>Элементы</h2><button id="reset-all" class="text-button">Сбросить все</button></div>
+      <div id="layers" class="layers"></div>
+      <section class="properties">
+        <div class="panel-title"><h2 id="selection-name">Время</h2><button id="reset-one" class="text-button">Сбросить</button></div>
+        <div class="field-row"><label>X, px<input id="position-x" type="number" step="1" min="-999" max="999"></label><label>Y, px<input id="position-y" type="number" step="1" min="-999" max="999"></label></div>
+        <div class="alignment-label">По центру экрана</div>
+        <div class="alignment-row"><button id="center-x" title="По горизонтали (положение Y сохраняется)">По X</button><button id="center-y" title="По вертикали (положение X сохраняется)">По Y</button><button id="center-both" title="По горизонтали и вертикали">X + Y</button></div>
+        <div class="field-row"><label>Ширина, %<input id="scale-x" type="number" min="25" max="200" step="1"></label><label>Высота, %<input id="scale-y" type="number" min="25" max="200" step="1"></label></div>
+        <label class="check"><input id="lock-ratio" type="checkbox" checked> Сохранять пропорции</label>
+        <label class="slider-label">Масштаб <output id="scale-value">100%</output></label>
+        <input id="scale-slider" type="range" min="25" max="200" step="1" value="100">
+        <div class="dimensions" id="selection-size">—</div>
+        <p class="hint">Перетаскивайте мышью. Стрелки — 1 px, Shift + стрелка — 10 px.</p>
+      </section>
+    </aside>
+    <section class="panel preview-panel">
+      <div class="panel-title preview-toolbar"><div class="segmented"><button id="mode-normal" class="active">Экран</button><button id="mode-aod">AOD</button></div><label class="zoom-label"><select id="zoom"><option value="0.75">75%</option><option value="1">100% · 1:1</option><option value="1.15" selected>115%</option><option value="1.5">150%</option><option value="2">200%</option></select></label></div>
+      <div class="watch-stage" id="stage"><div id="watch-shell" class="watch-shell"><canvas id="watch" width="212" height="520" aria-label="Редактируемое превью циферблата"></canvas></div></div>
+      <div class="canvas-options"><label class="check"><input id="guides" type="checkbox" checked> Направляющие</label><label class="check"><input id="selection" type="checkbox" checked> Выделение</label><span>212 × 520</span></div>
+      <section class="simulation">
+        <div class="panel-title"><h2>Данные для превью</h2><button id="sample" class="text-button">Пример</button></div>
+        <label>Дата и время<input id="date-time" type="datetime-local"></label>
+        <div class="field-row"><label>Батарея, %<input id="battery" type="number" min="0" max="100"></label><label>Пульс, bpm<input id="heart-rate" type="number" min="0" max="250"></label></div>
+        <div class="field-row"><label>Шаги<input id="steps" type="number" min="0" max="999999"></label><label>Цель<input id="goal" type="number" min="1" max="999999"></label></div>
+        <div class="field-row" id="weather-fields"><label>Погода<select id="condition"></select></label><label>Температура, °C<input id="temperature" type="number" min="-99" max="99"></label></div>
+        <label id="calories-field" hidden>Калории<input id="calories" type="number" min="0" max="99999"></label>
+        <div class="preset-row"><button id="min-values">Нулевые значения</button><button id="max-values">Широкие значения</button></div>
+      </section>
+    </section>
+    <section class="panel variants-panel">
+      <div class="panel-title"><div><h2>Все варианты</h2><p>Обновляются одновременно</p></div><div class="live-indicator"><i></i> Live</div></div>
+      <div id="variants" class="variants"></div>
+    </section>
+  </main>
+  <footer class="status-bar"><div id="status" role="status">Загрузка изображений…</div><div class="downloads"><a id="download-face" download>.face ↓</a><a id="download-bin" download>.bin ↓</a></div></footer>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
