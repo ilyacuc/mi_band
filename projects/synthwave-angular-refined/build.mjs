@@ -3,6 +3,7 @@
 // Use --refresh-weather to regenerate weather sprites without resetting an edited layout.
 // Use --refresh-battery to rebuild the centered battery percentage sprites.
 // Use --refresh-aod to regenerate the outline clock without resetting an edited layout.
+// Use --refresh-gauges to regenerate the progress sprites without resetting an edited layout.
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -12,6 +13,7 @@ import { renderPreviewPng, renderThemeSvg } from '../../.toolkit/builder/render.
 import { DEFAULT_SIMULATION, WEATHER_CONDITIONS } from '../../.toolkit/core/index.ts';
 import { createAnimations } from './animations.mjs';
 import { clockGradient, gradientClockSvg } from './clock-gradient.mjs';
+import { gaugeSize, gaugeSvg } from './gauge-art.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const project = path.dirname(fileURLToPath(import.meta.url));
@@ -68,48 +70,58 @@ function list(id, source, items, x, y, z, options = {}) {
 }
 
 async function gauge(group, dataSource, z) {
-  const segments = source.gauge.segments;
-  // Shared alpha bounds measured across all 26 frames. Removing unused margins
-  // reduces the native resource footprint while keeping each arc pixel in place.
-  const crop = group === 'battery'
-    ? { left: 7, top: 0, width: 186, height: 74 }
-    : { left: 7, top: 14, width: 186, height: 74 };
-  const items = await Promise.all(Array.from({ length: segments + 1 }, async (_, filled) => {
-    const key = `gauges/${group}/${String(filled).padStart(2, '0')}`;
-    return { value: filled * 100 / segments, asset: await save(key, sprite(key).extract(crop)) };
+  // Retain the 4% progress increments. A frame can partially fill a segment.
+  const progressSteps = 25;
+  const lower = group === 'steps';
+  const items = await Promise.all(Array.from({ length: progressSteps + 1 }, async (_, frame) => {
+    const ratio = frame / progressSteps;
+    const key = `gauges/${group}/${String(frame).padStart(2, '0')}`;
+    return { value: frame * 100 / progressSteps, asset: await save(key, sharp(Buffer.from(gaugeSvg(lower, ratio)))) };
   }));
-  const { x, y } = source.assets[`gauges/${group}/00`];
-  return list(`${group}-gauge`, dataSource, items, x + crop.left, y + crop.top, z, { allowOverlap: true });
+  const x = (source.screen.width - gaugeSize.width) / 2;
+  const y = lower ? source.screen.height - gaugeSize.height - 1 : 1;
+  return list(`${group}-gauge`, dataSource, items, x, y, z, { allowOverlap: true });
+}
+
+async function batteryGlyph(pipeline) {
+  const input = await pipeline.png().toBuffer();
+  const { data, info } = await sharp(input).raw().toBuffer({ resolveWithObject: true });
+  let left = info.width;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * 4 + 3] <= 16) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      bottom = y;
+    }
+  }
+  return { input, left, right, bottom };
 }
 
 async function batteryValue(spec) {
   const { width: digitWidth, height } = source.assets['digits/battery/0'];
-  const { width: percentWidth } = source.assets['digits/battery/percent'];
+  const { width: percentWidth, height: percentHeight } = source.assets['digits/battery/percent'];
+  // Keep the frame width used to position the readout in each native slot.
   const width = Math.ceil((3 * digitWidth + percentWidth) / 2) * 2;
-  const digits = await Promise.all(Array.from({ length: 10 }, (_, n) => sprite(`digits/battery/${n}`).png().toBuffer()));
-  const percent = await sprite('digits/battery/percent').png().toBuffer();
-  const blank = (width) => sharp({ create: { width, height, channels: 4, background: transparent } });
+  const digits = await Promise.all(Array.from({ length: 10 }, (_, n) => batteryGlyph(sprite(`digits/battery/${n}`))));
+  const percent = await batteryGlyph(sprite('digits/battery/percent')
+    .resize(Math.round(percentWidth * .8), Math.round(percentHeight * .8), { fit: 'fill' }));
+  const percentY = digits[0].bottom - percent.bottom;
+  const percentGap = 3;
   const items = await Promise.all(Array.from({ length: 101 }, async (_, value) => {
     const characters = String(value).split('').map(Number);
-    const contentWidth = characters.length * digitWidth + percentWidth;
-    const layers = characters.map((digit, index) => ({ input: digits[digit], left: index * digitWidth, top: 0 }));
-    layers.push({ input: percent, left: characters.length * digitWidth, top: 0 });
-    const composed = await blank(contentWidth).composite(layers).png().toBuffer();
-    const pixels = await sharp(composed).raw().toBuffer();
-    let left = contentWidth;
-    let right = -1;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < contentWidth; x++) {
-        if (pixels[(y * contentWidth + x) * 4 + 3] > 16) {
-          left = Math.min(left, x);
-          right = Math.max(right, x);
-        }
-      }
-    }
-    const inkWidth = right - left + 1;
-    const ink = await sharp(composed).extract({ left, top: 0, width: inkWidth, height }).png().toBuffer();
-    const asset = await save(`battery/value/${String(value).padStart(3, '0')}`, blank(width)
-      .composite([{ input: ink, left: Math.floor((width - inkWidth) / 2), top: 0 }]));
+    const lastDigit = digits[characters.at(-1)];
+    const lastDigitRight = (characters.length - 1) * digitWidth + lastDigit.right;
+    const percentX = lastDigitRight + 1 + percentGap - percent.left;
+    const inkLeft = digits[characters[0]].left;
+    const inkWidth = percentX + percent.right - inkLeft + 1;
+    const offset = Math.floor((width - inkWidth) / 2) - inkLeft;
+    const layers = characters.map((digit, index) => ({ input: digits[digit].input, left: offset + index * digitWidth, top: 0 }));
+    layers.push({ input: percent.input, left: offset + percentX, top: percentY });
+    const asset = await save(`battery/value/${String(value).padStart(3, '0')}`,
+      sharp({ create: { width, height, channels: 4, background: transparent } }).composite(layers));
     return { value, asset };
   }));
   return list('battery-value', 'battery', items, spec.battery.center - width / 2, spec.battery.y, 2);
@@ -264,6 +276,9 @@ else if (process.argv.includes('--refresh-weather')) {
 }
 else if (process.argv.includes('--refresh-battery')) await batteryValue(source.layout);
 else if (process.argv.includes('--refresh-aod')) await aodSprites();
+else if (process.argv.includes('--refresh-gauges')) {
+  await Promise.all([gauge('battery', 'battery', 1), gauge('steps', 'stepProgress', 15)]);
+}
 const build = await packageProject(project);
 const { layout } = build.project;
 const sample = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72 };

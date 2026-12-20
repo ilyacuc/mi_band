@@ -236,7 +236,7 @@ async function createGroup(slot, choices, additionalSamples = []) {
 
 const health = { x: 13, y: 377, width: 195, height: 39 };
 const activity = { x: 13, y: 425, width: 186, height: 94 };
-const clock = { x: 0, y: 230, width: 212, height: 62 };
+const clock = { x: 0, y: 229, width: 212, height: 62 };
 const upper = { x: 13, y: 1, width: 186, height: 74 };
 const date = { x: 0, y: 299, width: 212, height: 31 };
 const healthIds = ['heart', 'heart-rate'];
@@ -244,24 +244,28 @@ const activityIds = ['steps-value', 'runner', 'steps-gauge'];
 const clockIds = ['active-hour-tens', 'active-hour-ones', 'active-colon', 'active-minute-tens', 'active-minute-ones'];
 const upperIds = ['battery-gauge', 'battery-value'];
 const dateIds = ['day', 'date-dot', 'month', 'weekday'];
+const batteryPercent = relative('battery-value', upper);
 const healthChoices = [{ name: 'Heart rate', children: healthIds.map((id) => relative(id, health)) }];
 for (const [name, code, digits] of [['Calories', '0823', 5], ['Stress', '0826', 3], ['Steps', '0821', 6]]) {
   const label = await image(labelArt(name.toUpperCase(), 96, 24, 17, colors.pink), 96, 30);
   const number = alternate('heart-rate', code, { digits, noUnit: true, align: 2 });
   healthChoices.push({ name, children: [{ ...label, x: 2, y: 5 }, { ...number, x: 146, y: 6 }] });
 }
+const batteryLabel = await image(labelArt('BATTERY', 96, 24, 17, colors.pink), 96, 30);
+healthChoices.push({ name: 'Battery', children: [
+  { ...batteryLabel, x: 2, y: 5 }, { ...batteryPercent, x: 107, y: 5 },
+] });
 const kcal = await image(labelArt('kcal', 46, 26, 22, colors.cyan), 46, 31);
 const calorieValue = alternate('steps-value', '0823', { digits: 6 });
 const calorieGauge = alternate('steps-gauge', '1023');
 const lowerBatteryGauge = alternate('steps-gauge', '0841');
-const batteryIcon = await image(`<g fill="none" stroke="${colors.lavender}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="26" height="15" rx="2"/><path d="M34 12v7 M10 15.5h17"/></g>`, 40, 31);
 const activityChoices = [
   { name: 'Steps', children: activityIds.map((id) => relative(id, activity)) },
   { name: 'Calories', children: [
     { ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }, { ...calorieGauge, x: 0, y: 20 },
   ] },
   { name: 'Battery', children: [
-    { ...relative('battery-value', activity), x: 54, y: 2 }, { ...batteryIcon, x: 73, y: 36 }, { ...lowerBatteryGauge, x: 0, y: 20 },
+    { ...batteryPercent, x: 54, y: 37 }, { ...lowerBatteryGauge, x: 0, y: 20 },
   ] },
 ];
 const clockChoices = [{ name: 'Cyan time', children: clockIds.map((id) => relative(id, clock)) }];
@@ -377,6 +381,7 @@ const dateGroup = await createGroup(date, dateChoices, Array.from({ length: 12 }
 })));
 const healthGroup = await createGroup(health, healthChoices, [wideValues, zeroValues]);
 const activityGroup = await createGroup(activity, activityChoices, [wideValues, zeroValues]);
+const complicationChoiceCount = upperChoices.length + dateChoices.length + healthChoices.length + activityChoices.length;
 
 function placeholder(slot, group) {
   const bytes = Buffer.alloc(16);
@@ -437,7 +442,7 @@ async function marketPreview() {
     { weatherCondition: 2, temperatureC: 11, selections: ['Calories', 'Cyan time', 'DD/MM/YYYY', 'Heart rate', 'Battery'] },
     { weatherCondition: 7, temperatureC: 8, selections: ['Battery', 'Gradient time', 'MM/DD Weekday', 'Steps', 'Calories'] },
     { weatherCondition: 14, temperatureC: -2, selections: ['Steps', 'Magenta time', 'YYYY-MM-DD', 'Heart rate', 'Battery'] },
-    { weatherCondition: 4, temperatureC: 12, selections: ['Calories', 'Cyan time', 'MM/DD/YYYY', 'Stress', 'Steps'] },
+    { weatherCondition: 4, temperatureC: 12, selections: ['Calories', 'Cyan time', 'MM/DD/YYYY', 'Battery', 'Steps'] },
     { weatherCondition: 0, temperatureC: 23, dateTime: '2026-12-17T22:41:00', selections: ['Battery', 'Gradient time', 'MMM DD Weekday', 'Calories', 'Steps'] },
   ];
   const frames = [];
@@ -638,7 +643,7 @@ for (const [index, face] of checked.faces.entries()) {
   assert.equal(face.header.name, pairs[index].name);
   assert.equal(result.readUInt32LE(face.header.offset + faceHeaderSize + 68), Number(pairs[index].aod));
   assert.equal(face.elements.filter((element) => element.referenceType === 8).length, index % 2 ? 0 : 4);
-  assert.equal(face.definitions.filter((definition) => definition.type === 9).length, index % 2 ? 0 : 20);
+  assert.equal(face.definitions.filter((definition) => definition.type === 9).length, index % 2 ? 0 : complicationChoiceCount);
   for (const definition of face.definitions.filter(({ type }) => type !== 0)) {
     const key = `${definition.type}:${definition.index}`;
     assert(!checkedResources.has(key), `Duplicate theme resource ${key}`);
@@ -663,4 +668,4 @@ for (const choice of choicePreviews) {
 }
 await sharp({ create: { width: 392, height: previewY, channels: 4, background: '#191820' } })
   .composite(previewLayers).png().toFile(path.join(directory, 'build', 'preview-customization.png'));
-console.log(`Customizable face built: ${result.length} bytes, 3 paired styles, 4 slots, 20 complication choices.`);
+console.log(`Customizable face built: ${result.length} bytes, 3 paired styles, 4 slots, ${complicationChoiceCount} complication choices.`);
