@@ -280,9 +280,9 @@ async function recoloredClockSprite(character, colors) {
   const raw = await sharp(Buffer.from(svg), { density: 216 }).resize(width, 62, { fit: 'fill' }).ensureAlpha().raw().toBuffer();
   return rgba(raw, width, 62);
 }
-async function gradientClockSprite(character) {
+async function gradientClockSprite(character, filled = true, stroke) {
   const svg = await readFile(path.join(directory, 'assets', 'svg', 'digits', 'time', `${character}.svg`), 'utf8');
-  const { data, info } = await sharp(Buffer.from(gradientClockSvg(svg, true))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(Buffer.from(gradientClockSvg(svg, filled, stroke))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return rgba(data, info.width, info.height);
 }
 const clockStyles = [
@@ -366,10 +366,11 @@ for (const [name, parts] of [
 const wideValues = { '0821': 999999, '0822': 199, '0823': 99999, '0826': 100, '1021': 100, '1023': 100, '0841': 100 };
 const zeroValues = { '0821': 0, '0822': 0, '0823': 0, '0826': 0, '1021': 0, '1023': 0, '0841': 0 };
 const upperGroup = await createGroup(upper, upperChoices, [wideValues, zeroValues]);
-const clockGroup = await createGroup(clock, clockChoices, [
-  { '0a11': 2, '0911': 3, '1211': 5, '1111': 9 },
-  { '0a11': 0, '0911': 0, '1211': 0, '1111': 0 },
-]);
+for (const choice of clockChoices) {
+  choicePreviews.push({ name: choice.name, image: await tile(clock, choice.children) });
+  await tile(clock, choice.children, { ...samples, '0a11': 2, '0911': 3, '1211': 5, '1111': 9 });
+  await tile(clock, choice.children, { ...samples, '0a11': 0, '0911': 0, '1211': 0, '1111': 0 });
+}
 const dateGroup = await createGroup(date, dateChoices, Array.from({ length: 12 }, (_, index) => ({
   '1012': index + 1, '1812': index % 2 ? 31 : 1, '2012': index % 7, '0812': 2099,
 })));
@@ -391,11 +392,30 @@ const firstUpper = elements.get(upperIds[0]).index;
 const firstDate = elements.get(dateIds[0]).index;
 const removed = new Set([...healthIds, ...activityIds, ...clockIds, ...upperIds, ...dateIds].map((id) => elements.get(id).index));
 
+const aodColors = ['#10e5ff', '#ec52ba', 'url(#aodGradient)'];
+const aodStyles = await Promise.all(clockChoices.map(async (choice, index) => {
+  const frames = await Promise.all(Array.from({ length: 10 }, (_, n) => gradientClockSprite(n, false, aodColors[index])));
+  const colon = await gradientClockSprite('colon', false, aodColors[index]);
+  const minus = decodeImageListBlock(aod[3][0].bytes, 0)[10];
+  const sections = aod.map((blocks) => [...blocks]);
+  sections[2][0] = { ...sections[2][0], bytes: Buffer.from(encodeRgbaBlock(colon, true).block) };
+  sections[3][0] = { ...sections[3][0], bytes: Buffer.from(encodeRgbaList([...frames, minus], true).block) };
+  return { name: choice.name, sections, frames, colon };
+}));
+
+async function renderAod(style, simulation) {
+  const digits = ['hourHigh', 'hourLow', null, 'minuteHigh', 'minuteLow'];
+  const layers = await Promise.all(inspected.faces[1].elements.map(async (element, index) => ({
+    input: await png(digits[index] ? style.frames[getSourceValue(digits[index], simulation)] : style.colon),
+    left: element.x, top: element.y,
+  })));
+  return sharp({ create: { width: layout.canvas.width, height: layout.canvas.height, channels: 4, background: '#000' } }).composite(layers);
+}
+
 async function marketPreview() {
   const project = await loadProject(directory);
   const { width, height } = project.layout.canvas;
   const normalAssets = await stageThemeAssets(project, 'normal', path.join(directory, 'build', 'assets-normal'));
-  const aodAssets = await stageThemeAssets(project, 'aod', path.join(directory, 'build', 'assets-aod'));
   const background = {
     ...project.layout.normal,
     widgets: project.layout.normal.widgets.filter((widget) => !removed.has(elements.get(widget.id)?.index)),
@@ -443,9 +463,9 @@ async function marketPreview() {
       return { input: await png(decoded), left: slot.x, top: slot.y };
     }));
     await addFrame(sharp(Buffer.from(svg)).composite(layers), 2200);
+    const style = aodStyles.find(({ name }) => name === selections[1]);
+    await addFrame(await renderAod(style, simulation), 1000);
   }
-  const aod = await renderThemeSvg(project, project.layout.aod, aodAssets, { ...sample, dateTime: scenes.at(-1).dateTime });
-  await addFrame(sharp(Buffer.from(aod)), 2200);
   const output = path.join(dist, 'preview-market.gif');
   await sharp(Buffer.concat(frames), { raw: { width, height: height * frames.length, channels: 3, pageHeight: height } })
     .gif({ delay: delays, loop: 0, effort: 7, dither: 0, keepDuplicateFrames: true }).toFile(output);
@@ -455,10 +475,17 @@ async function marketPreview() {
 if (process.argv.includes('--market-preview')) await marketPreview();
 
 const newElements = [];
+let clockStart;
+function clockElements(choice) {
+  return choice.children.map((child) => placeholder({ x: clock.x + child.x, y: clock.y + child.y }, child));
+}
 for (const element of inspected.faces[0].elements) {
   if (element.index === firstHealth) newElements.push(placeholder(health, healthGroup));
   if (element.index === firstActivity) newElements.push(placeholder(activity, activityGroup));
-  if (element.index === firstClock) newElements.push(placeholder(clock, clockGroup));
+  if (element.index === firstClock) {
+    clockStart = newElements.length;
+    newElements.push(...clockElements(clockChoices[0]));
+  }
   if (element.index === firstUpper) newElements.push(placeholder(upper, upperGroup));
   if (element.index === firstDate) newElements.push(placeholder(date, dateGroup));
   if (!removed.has(element.index)) newElements.push(normal[0][element.index].bytes);
@@ -470,19 +497,44 @@ console.log('Native resource optimization:', JSON.stringify(optimization));
 
 // Relocate existing original blocks and newly created resources. All internal
 // references are section indexes, so only descriptor and header offsets change.
-const previewOffset = inspected.header.previewOffset;
-const preview = binary.subarray(previewOffset, previewOffset + 12 + binary.readUInt32LE(previewOffset + 8));
+const previewProject = await loadProject(directory);
+const previewAssets = await stageThemeAssets(previewProject, 'normal', path.join(directory, 'build', 'assets-normal'));
+const previewTheme = { ...previewProject.layout.normal, widgets: previewProject.layout.normal.widgets.filter(({ id }) => !clockIds.includes(id)) };
+const previewSimulation = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72, weatherCondition: 0, temperatureC: 23 };
+const previewSvg = await renderThemeSvg(previewProject, previewTheme, previewAssets, previewSimulation);
+const pairs = [];
+for (const [index, choice] of clockChoices.entries()) {
+  const sections = normal.map((blocks) => [...blocks]);
+  for (const [i, bytes] of clockElements(choice).entries()) {
+    sections[0][clockStart + i] = { ...sections[0][clockStart + i], bytes };
+  }
+  const clockImage = await tile(clock, choice.children, samples, '#00000000');
+  const full = await sharp(Buffer.from(previewSvg)).composite([{ input: await png(clockImage), left: clock.x, top: clock.y }]).ensureAlpha().raw().toBuffer();
+  const preview = Buffer.from(encodeRgbaBlock(rgba(full, layout.canvas.width, layout.canvas.height), true).block);
+  pairs.push({ name: choice.name, sections, preview, aod: false }, { name: choice.name, sections: aodStyles[index].sections, aod: true });
+}
 const main = Buffer.from(binary.subarray(0, headerSize));
-main.writeUInt16LE(6, 30); // Gear menu, standard short Band 10 headers.
+main[6] = 1;
+main[22] = 1;
+main.writeUInt16LE(pairs.length, 28);
+main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
 // Keep the refined customizable face separate from the original custom face.
 main.write('261219109', 40, 'ascii');
 main.fill(0, 104, 164);
 main.write('Synthwave Angular Refined Custom', 104, 'utf8');
-const headers = inspected.faces.map((face) => Buffer.from(binary.subarray(face.header.offset, face.header.offset + faceHeaderSize)));
+// Paired long headers use the same style name and mark the sleeping face.
+const headers = pairs.map(({ name, aod }) => {
+  const header = Buffer.alloc(faceHeaderSize + 72);
+  header.writeUInt32LE(0x80000000, 0);
+  header.write(name, faceHeaderSize, 68, 'utf8');
+  header.writeUInt32LE(Number(aod), faceHeaderSize + 68);
+  return header;
+});
 const parts = [main, ...headers];
 let offset = parts.reduce((sum, item) => sum + item.length, 0);
-for (const [index, sections] of [normal, aod].entries()) {
+const sharedOffsets = new Map();
+for (const [index, { sections, preview }] of pairs.entries()) {
   const header = headers[index];
   const descriptorTables = [];
   for (let type = 0; type < sectionCount; type++) {
@@ -498,15 +550,20 @@ for (const [index, sections] of [normal, aod].entries()) {
       const descriptor = descriptorTables[type];
       const start = i * 16;
       reference(descriptor, start, block);
-      descriptor.writeUInt32LE(offset, start + 8);
+      let location = sharedOffsets.get(block.bytes);
+      if (location === undefined) {
+        location = offset;
+        sharedOffsets.set(block.bytes, location);
+        parts.push(block.bytes);
+        offset += block.bytes.length;
+      }
+      descriptor.writeUInt32LE(location, start + 8);
       descriptor.writeUInt32LE(block.bytes.length, start + 12);
-      parts.push(block.bytes);
-      offset += block.bytes.length;
     }
   };
   for (const type of [0, 1, 4, 5, 6, 7, 8, 9]) writeSection(type);
-  if (index === 0) {
-    main.writeUInt32LE(offset, 32);
+  if (preview) {
+    if (index === 0) main.writeUInt32LE(offset, 32);
     header.writeUInt32LE(offset, 4);
     parts.push(preview);
     offset += preview.length;
@@ -519,8 +576,14 @@ const checked = inspectWatchFace(result);
 assert.equal(checked.header.id, '261219109');
 assert.equal(checked.header.styleCount, 6);
 assert.deepEqual(checked.warnings, []);
-assert.equal(checked.faces[0].elements.filter((element) => element.referenceType === 8).length, 5);
-assert.equal(checked.faces[0].definitions.filter((definition) => definition.type === 9).length, 23);
+assert.equal(checked.header.faceCount, 6);
+assert.equal(checked.header.namedFaces, true);
+for (const [index, face] of checked.faces.entries()) {
+  assert.equal(face.header.name, pairs[index].name);
+  assert.equal(result.readUInt32LE(face.header.offset + faceHeaderSize + 68), Number(pairs[index].aod));
+  assert.equal(face.elements.filter((element) => element.referenceType === 8).length, index % 2 ? 0 : 4);
+  assert.equal(face.definitions.filter((definition) => definition.type === 9).length, index % 2 ? 0 : 20);
+}
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
 const previewLayers = [];
@@ -533,4 +596,4 @@ for (const choice of choicePreviews) {
 }
 await sharp({ create: { width: 392, height: previewY, channels: 4, background: '#191820' } })
   .composite(previewLayers).png().toFile(path.join(directory, 'build', 'preview-customization.png'));
-console.log(`Customizable face built: ${result.length} bytes, 5 slots, 23 choices.`);
+console.log(`Customizable face built: ${result.length} bytes, 3 paired styles, 4 slots, 20 complication choices.`);
