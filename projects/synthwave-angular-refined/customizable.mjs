@@ -20,7 +20,6 @@ import { gradientClockSvg } from './clock-gradient.mjs';
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(directory, 'dist');
-const compact = process.argv.includes('--compact');
 const binary = await readFile(path.join(dist, 'synthwave-angular-refined.bin'));
 const layout = JSON.parse(await readFile(path.join(directory, 'layout.json'), 'utf8'));
 const inspected = inspectWatchFace(binary);
@@ -454,7 +453,7 @@ async function marketPreview() {
     const svg = await renderThemeSvg(project, project.layout.normal, normalAssets, { ...sample, dateTime, weatherCondition: 0, temperatureC: 23 });
     await addFrame(sharp(Buffer.from(svg)), 200);
   }
-  for (const { selections, ...weather } of scenes) {
+  for (const [index, { selections, ...weather }] of scenes.entries()) {
     const simulation = { ...sample, ...weather };
     const values = Object.fromEntries(Object.entries(nativeSources).map(([code, source]) => [code, getSourceValue(source, simulation)]));
     const svg = await renderThemeSvg(project, background, normalAssets, simulation);
@@ -465,8 +464,11 @@ async function marketPreview() {
       return { input: await png(decoded), left: slot.x, top: slot.y };
     }));
     await addFrame(sharp(Buffer.from(svg)).composite(layers), 2200);
-    const style = aodStyles.find(({ name }) => name === selections[1]);
-    await addFrame(await renderAod(style, simulation), 1000);
+    // Show each matching AOD after the last appearance of its clock style.
+    if (!scenes.slice(index + 1).some((scene) => scene.selections[1] === selections[1])) {
+      const style = aodStyles.find(({ name }) => name === selections[1]);
+      await addFrame(await renderAod(style, simulation), 2200);
+    }
   }
   const output = path.join(dist, 'preview-market.gif');
   await sharp(Buffer.concat(frames), { raw: { width, height: height * frames.length, channels: 3, pageHeight: height } })
@@ -564,10 +566,10 @@ main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
 // Keep the refined customizable face separate from the original custom face.
-const faceId = compact ? '261219111' : '261219109';
+const faceId = '261219109';
 main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
-main.write(compact ? 'Synthwave Angular Refined Compact' : 'Synthwave Angular Refined Custom', 104, 'utf8');
+main.write('Synthwave Angular Refined Custom', 104, 'utf8');
 // Paired long headers use the same style name and mark the sleeping face.
 const headers = pairs.map(({ name, aod }) => {
   const header = Buffer.alloc(faceHeaderSize + 72);
@@ -598,7 +600,7 @@ for (const [index, { sections, preview }] of pairs.entries()) {
       reference(descriptor, start, block);
       // Share only identical image payloads. Each theme still has its own
       // descriptor indexes, properties and independently generated previews.
-      const key = compact && (type === 2 || type === 3)
+      const key = (type === 2 || type === 3)
         ? `${type}:${createHash('sha256').update(block.bytes).digest('hex')}` : undefined;
       let location = key === undefined ? undefined : imageOffsets.get(key);
       if (location === undefined) {
@@ -648,13 +650,9 @@ for (const [index, face] of checked.faces.entries()) {
   assert(checkedClockImages.every((image) => !Buffer.from(zero.rgba).equals(image)), 'Duplicate clock appearance');
   checkedClockImages.push(Buffer.from(zero.rgba));
 }
-if (compact) {
-  await writeFile(path.join(directory, 'build', 'synthwave-style-compact.bin'), result);
-  console.log(`Shared ${sharedImageBytes} bytes of identical images.`);
-} else {
-  await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
-  await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
-}
+await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
+await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
+console.log(`Shared ${sharedImageBytes} bytes of identical images.`);
 const previewLayers = [];
 let previewY = 10;
 for (const choice of choicePreviews) {
