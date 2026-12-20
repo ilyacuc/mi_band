@@ -1187,8 +1187,8 @@
       },
       {
         "id": "day",
-        "x": 23,
-        "y": 297,
+        "x": 27,
+        "y": 299,
         "z": 11,
         "type": "number",
         "source": "day",
@@ -1200,16 +1200,16 @@
       },
       {
         "id": "date-dot",
-        "x": 59,
-        "y": 297,
+        "x": 63,
+        "y": 299,
         "z": 11,
         "type": "image",
         "asset": "assets/png/digits/date/dot.png"
       },
       {
         "id": "month",
-        "x": 68,
-        "y": 297,
+        "x": 72,
+        "y": 299,
         "z": 11,
         "type": "number",
         "source": "month",
@@ -1221,8 +1221,8 @@
       },
       {
         "id": "weekday",
-        "x": 119,
-        "y": 297,
+        "x": 115,
+        "y": 299,
         "z": 11,
         "type": "image-list",
         "source": "weekday",

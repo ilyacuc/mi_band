@@ -9,6 +9,10 @@ import assert from 'node:assert/strict';
 import { inspectWatchFace, decodeImageBlock, decodeImageListBlock } from '../../.toolkit/parser/index.ts';
 import { encodeRgbaBlock, encodeRgbaList } from '../../.toolkit/parser/imageEncode.ts';
 import { textPath } from '../../.toolkit/builder/text.ts';
+import { loadProject } from '../../.toolkit/builder/project.ts';
+import { stageThemeAssets } from '../../.toolkit/builder/assets.ts';
+import { renderThemeSvg } from '../../.toolkit/builder/render.ts';
+import { DEFAULT_SIMULATION, getSourceValue } from '../../.toolkit/core/index.ts';
 import { optimizeFaceResources } from './optimized-resources.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
@@ -151,7 +155,7 @@ async function png(decoded) {
   return sharp(Buffer.from(decoded.rgba), { raw: { width: decoded.width, height: decoded.height, channels: 4 } }).png().toBuffer();
 }
 
-async function tile(slot, children, values = samples) {
+async function tile(slot, children, values = samples, background = '#000') {
   const layers = [];
   const place = async (decoded, left, top) => {
     assert(left >= 0 && top >= 0 && left + decoded.width <= slot.width && top + decoded.height <= slot.height,
@@ -189,7 +193,7 @@ async function tile(slot, children, values = samples) {
     }
     if (widget[19] === 2) await place(decodedImage(widget.readUIntLE(16, 3)), x, child.y);
   }
-  const bytes = await sharp({ create: { width: slot.width, height: slot.height, channels: 4, background: '#000' } }).composite(layers).raw().toBuffer();
+  const bytes = await sharp({ create: { width: slot.width, height: slot.height, channels: 4, background } }).composite(layers).raw().toBuffer();
   return rgba(bytes, slot.width, slot.height);
 }
 
@@ -232,7 +236,7 @@ const health = { x: 13, y: 377, width: 195, height: 39 };
 const activity = { x: 13, y: 425, width: 186, height: 94 };
 const clock = { x: 0, y: 230, width: 212, height: 62 };
 const upper = { x: 13, y: 1, width: 186, height: 74 };
-const date = { x: 0, y: 297, width: 212, height: 31 };
+const date = { x: 0, y: 299, width: 212, height: 31 };
 const healthIds = ['heart', 'heart-rate'];
 const activityIds = ['steps-value', 'runner', 'steps-gauge'];
 const clockIds = ['active-hour-tens', 'active-hour-ones', 'active-colon', 'active-minute-tens', 'active-minute-ones'];
@@ -269,7 +273,7 @@ async function recoloredClockSprite(character, colors) {
   });
   svg = svg.replace(/(<g opacity="[^"]+" filter="url\(#neon\)">)([\s\S]*?)(<\/g>)/, (_, start, glow, end) =>
     start + glow.replace(/#[\da-f]{6}/gi, colors.glow) + end);
-  svg = svg.replace(/(fill="url\(#clockFill\)"[^>]*?stroke=")#[\da-f]{6}(" stroke-width="2\.6")/gi, `$1${colors.outline}$2`);
+  svg = svg.replace(/(fill="url\(#clockFill\)"[^>]*?stroke=")#[\da-f]{6}(" stroke-width="3\.6")/gi, `$1${colors.outline}$2`);
   svg = svg.replace(/stroke="#[\da-f]{6}" stroke-width="1\.6"/gi, `stroke="${colors.highlight}" stroke-width="1.6"`);
   const width = character === 'colon' ? 15 : 53;
   const raw = await sharp(Buffer.from(svg), { density: 216 }).resize(width, 62, { fit: 'fill' }).ensureAlpha().raw().toBuffer();
@@ -314,7 +318,7 @@ const weekdayPart = { child: relative('weekday', date), width: 76 };
 const yearPart = { child: alternate('day', '0812', { digits: 4 }), width: 72 };
 const slashPart = { child: await image(`<path d="M1 22 L7 6" stroke="${colors.pink}" stroke-width="1.7" stroke-linecap="square"/>`, 9, 31), width: 9 };
 const dashPart = { child: await image(`<path d="M1 14 H7" stroke="${colors.pink}" stroke-width="1.7" stroke-linecap="square"/>`, 9, 31), width: 9 };
-const weekdayGap = { width: 15 };
+const weekdayGap = { width: 7 };
 const textMonthGap = { width: 8 };
 
 function dateRow(parts) {
@@ -379,6 +383,70 @@ const firstClock = elements.get(clockIds[0]).index;
 const firstUpper = elements.get(upperIds[0]).index;
 const firstDate = elements.get(dateIds[0]).index;
 const removed = new Set([...healthIds, ...activityIds, ...clockIds, ...upperIds, ...dateIds].map((id) => elements.get(id).index));
+
+async function marketPreview() {
+  const project = await loadProject(directory);
+  const { width, height } = project.layout.canvas;
+  const normalAssets = await stageThemeAssets(project, 'normal', path.join(directory, 'build', 'assets-normal'));
+  const aodAssets = await stageThemeAssets(project, 'aod', path.join(directory, 'build', 'assets-aod'));
+  const background = {
+    ...project.layout.normal,
+    widgets: project.layout.normal.widgets.filter((widget) => !removed.has(elements.get(widget.id)?.index)),
+  };
+  const slots = [[upper, upperChoices], [clock, clockChoices], [date, dateChoices], [health, healthChoices], [activity, activityChoices]];
+  const nativeSources = {
+    '0821': 'steps', '0822': 'heartRate', '0823': 'calories', '0826': 'stress',
+    '1021': 'stepProgress', '1023': 'calorieProgress', '0841': 'battery',
+    '0a11': 'hourHigh', '0911': 'hourLow', '1211': 'minuteHigh', '1111': 'minuteLow',
+    '1812': 'day', '1012': 'month', '0812': 'year', '2012': 'weekday',
+  };
+  const sample = {
+    ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84,
+    steps: 8420, stepGoal: 10000, heartRate: 72, calories: 420, calorieGoal: 620, stress: 37,
+  };
+  const scenes = [
+    { weatherCondition: 1, temperatureC: 16, selections: ['Steps', 'Magenta time', 'DD MMM Weekday', 'Stress', 'Calories'] },
+    { weatherCondition: 2, temperatureC: 11, selections: ['Calories', 'Cyan time', 'DD/MM/YYYY', 'Heart rate', 'Battery'] },
+    { weatherCondition: 7, temperatureC: 8, selections: ['Battery', 'Cyan time', 'MM/DD Weekday', 'Steps', 'Calories'] },
+    { weatherCondition: 14, temperatureC: -2, selections: ['Steps', 'Magenta time', 'YYYY-MM-DD', 'Heart rate', 'Battery'] },
+    { weatherCondition: 4, temperatureC: 12, selections: ['Calories', 'Cyan time', 'MM/DD/YYYY', 'Stress', 'Steps'] },
+    { weatherCondition: 0, temperatureC: 23, dateTime: '2026-12-17T22:41:00', selections: ['Battery', 'Magenta time', 'MMM DD Weekday', 'Calories', 'Steps'] },
+  ];
+  const frames = [];
+  const delays = [];
+  const addFrame = async (pipeline, delay) => {
+    frames.push(await pipeline.flatten({ background: '#000' }).removeAlpha().raw().toBuffer());
+    delays.push(delay);
+  };
+  // Show the actual shooting star and horizon animation on the main screen.
+  const start = new Date(sample.dateTime).getTime() + 1200;
+  for (let index = 0; index < 16; index++) {
+    const dateTime = new Date(start + index * 200).toISOString();
+    const svg = await renderThemeSvg(project, project.layout.normal, normalAssets, { ...sample, dateTime, weatherCondition: 0, temperatureC: 23 });
+    await addFrame(sharp(Buffer.from(svg)), 200);
+  }
+  for (const { selections, ...weather } of scenes) {
+    const simulation = { ...sample, ...weather };
+    const values = Object.fromEntries(Object.entries(nativeSources).map(([code, source]) => [code, getSourceValue(source, simulation)]));
+    const svg = await renderThemeSvg(project, background, normalAssets, simulation);
+    const layers = await Promise.all(slots.map(async ([slot, choices], index) => {
+      const choice = choices.find(({ name }) => name === selections[index]);
+      assert(choice, `Unknown market preview choice: ${selections[index]}`);
+      const decoded = await tile(slot, choice.children, values, '#00000000');
+      return { input: await png(decoded), left: slot.x, top: slot.y };
+    }));
+    await addFrame(sharp(Buffer.from(svg)).composite(layers), 2200);
+  }
+  const aod = await renderThemeSvg(project, project.layout.aod, aodAssets, { ...sample, dateTime: scenes.at(-1).dateTime });
+  await addFrame(sharp(Buffer.from(aod)), 2200);
+  const output = path.join(dist, 'preview-market.gif');
+  await sharp(Buffer.concat(frames), { raw: { width, height: height * frames.length, channels: 3, pageHeight: height } })
+    .gif({ delay: delays, loop: 0, effort: 7, dither: 0, keepDuplicateFrames: true }).toFile(output);
+  console.log(`Market preview: ${output}`);
+}
+
+if (process.argv.includes('--market-preview')) await marketPreview();
+
 const newElements = [];
 for (const element of inspected.faces[0].elements) {
   if (element.index === firstHealth) newElements.push(placeholder(health, healthGroup));
