@@ -3,8 +3,12 @@ const startAngle = -68;
 const endAngle = 68;
 const stepAngle = (endAngle - startAngle) / segmentCount;
 const halfGap = 0.82;
-const outerRadius = 94;
-const innerRadius = 88;
+const thickness = 6;
+const cornerStroke = 2.6;
+const centerRadius = 91;
+const outerRadius = centerRadius + (thickness - cornerStroke) / 2;
+const innerRadius = centerRadius - (thickness - cornerStroke) / 2;
+const cornerInset = 0.82;
 export const gaugeSize = { width: 186, height: 74 };
 
 function point(angle, radius, lower) {
@@ -24,6 +28,10 @@ function ribbon(start, end, lower) {
     L${point(end, innerRadius, lower)} ${arc(innerRadius, start, lower, true)} Z`;
 }
 
+function segment(start, end, lower, color) {
+  return `<path d="${ribbon(start, end, lower)}" fill="${color}" stroke="${color}" stroke-width="${cornerStroke}" stroke-linejoin="round"/>`;
+}
+
 export function gaugeSvg(lower, fillRatio) {
   const [first, last, dim] = lower
     ? ['#b073ff', '#42eeff', '#182b3f']
@@ -31,17 +39,19 @@ export function gaugeSvg(lower, fillRatio) {
   const fillAngle = startAngle + fillRatio * (endAngle - startAngle);
   const track = [];
   const active = [];
+  const highlightRadius = outerRadius + 0.15;
   for (let index = 0; index < segmentCount; index++) {
-    const start = startAngle + index * stepAngle + halfGap;
-    const end = start + stepAngle - 2 * halfGap;
-    track.push(`<path d="${ribbon(start, end, lower)}" fill="${dim}"/>`);
-    if (fillAngle <= start) continue;
+    const cellStart = startAngle + index * stepAngle;
+    // Leave room for the round stroke so the gap and total thickness stay visible.
+    const start = cellStart + halfGap + cornerInset;
+    const end = cellStart + stepAngle - halfGap - cornerInset;
+    track.push(segment(start, end, lower, dim));
+    if (fillAngle <= cellStart + halfGap) continue;
 
-    const filledEnd = Math.min(end, fillAngle);
-    const highlightRadius = outerRadius - 1.15;
+    const filledEnd = Math.max(start + 0.01, Math.min(end, fillAngle - halfGap - cornerInset));
     active.push(
-      `<path d="${ribbon(start, filledEnd, lower)}" fill="url(#neon)"/>`,
-      `<path d="M${point(start, highlightRadius, lower)} ${arc(highlightRadius, filledEnd, lower)}" fill="none" stroke="#fff4ff" stroke-width=".75" opacity=".55"/>`,
+      segment(start, filledEnd, lower, 'url(#neon)'),
+      `<path d="M${point(start, highlightRadius, lower)} ${arc(highlightRadius, filledEnd, lower)}" fill="none" stroke="#fff4ff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`,
     );
   }
   const lit = active.join('');
