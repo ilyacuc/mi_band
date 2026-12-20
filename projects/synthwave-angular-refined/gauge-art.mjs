@@ -33,9 +33,8 @@ function segment(start, end, lower, color) {
 }
 
 export function gaugeSvg(lower, fillRatio) {
-  const [first, last, dim] = lower
-    ? ['#b073ff', '#42eeff', '#182b3f']
-    : ['#ff4abd', '#79efff', '#312039'];
+  const activeColor = lower ? '#42eeff' : 'url(#neon)';
+  const dim = lower ? '#182b3f' : '#312039';
   const fillAngle = startAngle + fillRatio * (endAngle - startAngle);
   const track = [];
   const active = [];
@@ -49,17 +48,17 @@ export function gaugeSvg(lower, fillRatio) {
     if (fillAngle <= cellStart + halfGap) continue;
 
     const filledEnd = Math.max(start + 0.01, Math.min(end, fillAngle - halfGap - cornerInset));
-    active.push(
-      segment(start, filledEnd, lower, 'url(#neon)'),
-      `<path d="M${point(start, highlightRadius, lower)} ${arc(highlightRadius, filledEnd, lower)}" fill="none" stroke="#fff4ff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`,
-    );
+    active.push(segment(start, filledEnd, lower, activeColor));
+    if (!lower) {
+      active.push(`<path d="M${point(start, highlightRadius, lower)} ${arc(highlightRadius, filledEnd, lower)}" fill="none" stroke="#fff4ff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`);
+    }
   }
   const lit = active.join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${gaugeSize.width}" height="${gaugeSize.height}">
     <defs>
-      <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="12" x2="174" y1="0" y2="0">
-        <stop stop-color="${first}"/><stop offset="1" stop-color="${last}"/>
-      </linearGradient>
+      ${lower ? '' : `<linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="12" x2="174" y1="0" y2="0">
+        <stop stop-color="#ff4abd"/><stop offset="1" stop-color="#79efff"/>
+      </linearGradient>`}
       <filter id="halo" x="-15%" y="-30%" width="130%" height="160%">
         <feGaussianBlur stdDeviation="2.1"/>
       </filter>
