@@ -2,6 +2,7 @@
 // Use --generate to recreate the layout and adapted sprites from the supplied assets.
 // Use --refresh-weather to regenerate weather sprites without resetting an edited layout.
 // Use --refresh-battery to rebuild the centered battery percentage sprites.
+// Use --refresh-aod to regenerate the outline clock without resetting an edited layout.
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -179,16 +180,31 @@ function clockWidgets(prefix, set, colon, positions, y) {
   ];
 }
 
+async function aodSprites() {
+  const gradient = '<defs><linearGradient id="aodGradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#10cce0"/><stop offset="1" stop-color="#e34ba7"/></linearGradient></defs>';
+  const outline = (d) => `<path d="${d}" fill="none" stroke="url(#aodGradient)" stroke-width="2" stroke-linejoin="bevel"/>`;
+  const glyph = async (name) => {
+    const asset = source.assets[`digits/time/${name}`];
+    const svg = await readFile(path.join(project, 'assets', asset.svg), 'utf8');
+    const opening = svg.match(/^<svg[^>]*>/)[0];
+    const transform = svg.match(/<\/defs><g transform="([^"]*)">/)[1];
+    const d = svg.match(/<path d="([^"]+)" fill="url\(#clockFill\)"/)[1];
+    return save(`aod/${name}`, sharp(Buffer.from(`${opening}${gradient}<g transform="${transform}">${outline(d)}</g></svg>`)));
+  };
+  const digits = await Promise.all(Array.from({ length: 10 }, (_, n) => glyph(n)));
+  const { width, height } = source.assets['digits/time/0'];
+  const minusPath = `M${width * .23} ${height * .48} H${width * .77} V${height * .56} H${width * .23} Z`;
+  const minus = await save('aod/minus', sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${gradient}${outline(minusPath)}</svg>`)));
+  const colon = await glyph('colon');
+  return { digitSet: { digits, minus }, colon };
+}
+
 async function generate(refreshAssets = false) {
   const digitSets = Object.fromEntries(await Promise.all(
     ['time', 'battery', 'temperature', 'date', 'heart', 'steps'].map(async (group) => [group, await digitSet(group)]),
   ));
-  const dimSprite = (file) => sharp(path.join(project, file)).ensureAlpha().modulate({ brightness: .59 });
-  digitSets.aod = {
-    digits: await Promise.all(digitSets.time.digits.map((file, n) => save(`aod/${n}`, dimSprite(file)))),
-    minus: await save('aod/minus', dimSprite(digitSets.time.minus)),
-  };
-  const aodColon = await save('aod/colon', dimSprite(png('digits/time/colon')));
+  const { digitSet: aodDigits, colon: aodColon } = await aodSprites();
+  digitSets.aod = aodDigits;
   const bpm = await save('heart/bpm', sprite('labels/bpm').extend({ left: 2, right: 0, top: 0, bottom: 0, background: transparent }));
   const runner = await save('runner', sprite('icons/runner').resize(40, 31, { fit: 'fill', kernel: 'lanczos3' }));
 
@@ -250,6 +266,7 @@ else if (process.argv.includes('--refresh-weather')) {
   await weatherWidgets(source.layout, scene);
 }
 else if (process.argv.includes('--refresh-battery')) await batteryValue(source.layout);
+else if (process.argv.includes('--refresh-aod')) await aodSprites();
 const build = await packageProject(project);
 const { layout } = build.project;
 const sample = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72 };
