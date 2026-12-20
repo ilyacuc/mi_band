@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { inspectWatchFace, decodeImageBlock, decodeImageListBlock } from '../../.toolkit/parser/index.ts';
 import { encodeRgbaBlock, encodeRgbaList } from '../../.toolkit/parser/imageEncode.ts';
 import { textPath } from '../../.toolkit/builder/text.ts';
@@ -19,6 +20,7 @@ import { gradientClockSvg } from './clock-gradient.mjs';
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(directory, 'dist');
+const compact = process.argv.includes('--compact');
 const binary = await readFile(path.join(dist, 'synthwave-angular-refined.bin'));
 const layout = JSON.parse(await readFile(path.join(directory, 'layout.json'), 'utf8'));
 const inspected = inspectWatchFace(binary);
@@ -562,9 +564,10 @@ main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
 // Keep the refined customizable face separate from the original custom face.
-main.write('261219109', 40, 'ascii');
+const faceId = compact ? '261219111' : '261219109';
+main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
-main.write('Synthwave Angular Refined Custom', 104, 'utf8');
+main.write(compact ? 'Synthwave Angular Refined Compact' : 'Synthwave Angular Refined Custom', 104, 'utf8');
 // Paired long headers use the same style name and mark the sleeping face.
 const headers = pairs.map(({ name, aod }) => {
   const header = Buffer.alloc(faceHeaderSize + 72);
@@ -575,6 +578,8 @@ const headers = pairs.map(({ name, aod }) => {
 });
 const parts = [main, ...headers];
 let offset = parts.reduce((sum, item) => sum + item.length, 0);
+const imageOffsets = new Map();
+let sharedImageBytes = 0;
 for (const [index, { sections, preview }] of pairs.entries()) {
   const header = headers[index];
   const descriptorTables = [];
@@ -591,10 +596,21 @@ for (const [index, { sections, preview }] of pairs.entries()) {
       const descriptor = descriptorTables[type];
       const start = i * 16;
       reference(descriptor, start, block);
-      descriptor.writeUInt32LE(offset, start + 8);
+      // Share only identical image payloads. Each theme still has its own
+      // descriptor indexes, properties and independently generated previews.
+      const key = compact && (type === 2 || type === 3)
+        ? `${type}:${createHash('sha256').update(block.bytes).digest('hex')}` : undefined;
+      let location = key === undefined ? undefined : imageOffsets.get(key);
+      if (location === undefined) {
+        location = offset;
+        if (key !== undefined) imageOffsets.set(key, location);
+        parts.push(block.bytes);
+        offset += block.bytes.length;
+      } else {
+        sharedImageBytes += block.bytes.length;
+      }
+      descriptor.writeUInt32LE(location, start + 8);
       descriptor.writeUInt32LE(block.bytes.length, start + 12);
-      parts.push(block.bytes);
-      offset += block.bytes.length;
     }
   };
   for (const type of [0, 1, 4, 5, 6, 7, 8, 9]) writeSection(type);
@@ -609,7 +625,7 @@ for (const [index, { sections, preview }] of pairs.entries()) {
 const result = Buffer.concat(parts);
 assert.equal(result.length, offset);
 const checked = inspectWatchFace(result);
-assert.equal(checked.header.id, '261219109');
+assert.equal(checked.header.id, faceId);
 assert.equal(checked.header.styleCount, 6);
 assert.deepEqual(checked.warnings, []);
 assert.equal(checked.header.faceCount, 6);
@@ -632,8 +648,13 @@ for (const [index, face] of checked.faces.entries()) {
   assert(checkedClockImages.every((image) => !Buffer.from(zero.rgba).equals(image)), 'Duplicate clock appearance');
   checkedClockImages.push(Buffer.from(zero.rgba));
 }
-await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
-await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
+if (compact) {
+  await writeFile(path.join(directory, 'build', 'synthwave-style-compact.bin'), result);
+  console.log(`Shared ${sharedImageBytes} bytes of identical images.`);
+} else {
+  await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
+  await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
+}
 const previewLayers = [];
 let previewY = 10;
 for (const choice of choicePreviews) {
