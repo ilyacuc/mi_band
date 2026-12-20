@@ -513,6 +513,48 @@ for (const [index, choice] of clockChoices.entries()) {
   const preview = Buffer.from(encodeRgbaBlock(rgba(full, layout.canvas.width, layout.canvas.height), true).block);
   pairs.push({ name: choice.name, sections, preview, aod: false }, { name: choice.name, sections: aodStyles[index].sections, aod: true });
 }
+
+// Every theme has its own reachable resources and globally distinct definition
+// indexes (except the positional element records). Keep the themes independent
+// even if firmware caches resource indexes across face records.
+const nextIndex = Array(sectionCount).fill(0);
+function isolateTheme(sections) {
+  const output = Array.from({ length: sectionCount }, () => []);
+  const mapped = new Map();
+  function copyBlock(type, index) {
+    const key = `${type}:${index}`;
+    if (mapped.has(key)) return mapped.get(key);
+    const source = sections[type].find((block) => block.index === index);
+    assert(source, `Missing theme reference ${key}`);
+    const bytes = Buffer.from(source.bytes);
+    const target = { type, index: type === 0 ? index : nextIndex[type]++, bytes };
+    mapped.set(key, target);
+    output[type].push(target);
+    const remap = (offset) => reference(bytes, offset, copyBlock(bytes[offset + 3], bytes.readUIntLE(offset, 3)));
+    if (type === 0 || type === 4) remap(0);
+    if (type === 7) {
+      assert([1, 2].includes(bytes[3] >> 4), 'Unsupported theme widget class');
+      remap(8);
+      if ((bytes[3] >> 4) === 1 && bytes[19] === 2) remap(16);
+    }
+    if (type === 8) {
+      const count = bytes.readUInt32LE(0);
+      for (let i = 0; i < count; i++) remap(4 + 4 * i);
+    }
+    if (type === 9) {
+      const count = bytes.readUInt16LE(40);
+      remap(36);
+      for (let i = 0; i < count; i++) remap(48 + 8 * i);
+      remap(44 + 8 * count);
+    }
+    return target;
+  }
+  for (const element of sections[0]) copyBlock(0, element.index);
+  for (const blocks of output) blocks.sort((a, b) => a.index - b.index);
+  return output;
+}
+for (const pair of pairs) pair.sections = isolateTheme(pair.sections);
+
 const main = Buffer.from(binary.subarray(0, headerSize));
 main[6] = 1;
 main[22] = 1;
@@ -533,7 +575,6 @@ const headers = pairs.map(({ name, aod }) => {
 });
 const parts = [main, ...headers];
 let offset = parts.reduce((sum, item) => sum + item.length, 0);
-const sharedOffsets = new Map();
 for (const [index, { sections, preview }] of pairs.entries()) {
   const header = headers[index];
   const descriptorTables = [];
@@ -550,15 +591,10 @@ for (const [index, { sections, preview }] of pairs.entries()) {
       const descriptor = descriptorTables[type];
       const start = i * 16;
       reference(descriptor, start, block);
-      let location = sharedOffsets.get(block.bytes);
-      if (location === undefined) {
-        location = offset;
-        sharedOffsets.set(block.bytes, location);
-        parts.push(block.bytes);
-        offset += block.bytes.length;
-      }
-      descriptor.writeUInt32LE(location, start + 8);
+      descriptor.writeUInt32LE(offset, start + 8);
       descriptor.writeUInt32LE(block.bytes.length, start + 12);
+      parts.push(block.bytes);
+      offset += block.bytes.length;
     }
   };
   for (const type of [0, 1, 4, 5, 6, 7, 8, 9]) writeSection(type);
@@ -578,11 +614,23 @@ assert.equal(checked.header.styleCount, 6);
 assert.deepEqual(checked.warnings, []);
 assert.equal(checked.header.faceCount, 6);
 assert.equal(checked.header.namedFaces, true);
+const checkedResources = new Set();
+const checkedClockImages = [];
 for (const [index, face] of checked.faces.entries()) {
   assert.equal(face.header.name, pairs[index].name);
   assert.equal(result.readUInt32LE(face.header.offset + faceHeaderSize + 68), Number(pairs[index].aod));
   assert.equal(face.elements.filter((element) => element.referenceType === 8).length, index % 2 ? 0 : 4);
   assert.equal(face.definitions.filter((definition) => definition.type === 9).length, index % 2 ? 0 : 20);
+  for (const definition of face.definitions.filter(({ type }) => type !== 0)) {
+    const key = `${definition.type}:${definition.index}`;
+    assert(!checkedResources.has(key), `Duplicate theme resource ${key}`);
+    checkedResources.add(key);
+  }
+  const clockElement = face.elements.find((element) => element.x === clock.x && element.y === clock.y && element.referenceType === 7);
+  const clockList = face.definitions.find((definition) => definition.type === 3 && definition.index === clockElement.details.imageListIndex);
+  const zero = decodeImageListBlock(result, clockList.offset)[0];
+  assert(checkedClockImages.every((image) => !Buffer.from(zero.rgba).equals(image)), 'Duplicate clock appearance');
+  checkedClockImages.push(Buffer.from(zero.rgba));
 }
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
