@@ -11,6 +11,7 @@ import { packageProject } from '../../.toolkit/builder/package.ts';
 import { renderPreviewPng, renderThemeSvg } from '../../.toolkit/builder/render.ts';
 import { DEFAULT_SIMULATION, WEATHER_CONDITIONS } from '../../.toolkit/core/index.ts';
 import { createAnimations } from './animations.mjs';
+import { clockGradient, gradientClockSvg } from './clock-gradient.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const project = path.dirname(fileURLToPath(import.meta.url));
@@ -181,20 +182,16 @@ function clockWidgets(prefix, set, colon, positions, y) {
 }
 
 async function aodSprites() {
-  const gradient = '<defs><linearGradient id="aodGradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#10cce0"/><stop offset="1" stop-color="#e34ba7"/></linearGradient></defs>';
   const outline = (d) => `<path d="${d}" fill="none" stroke="url(#aodGradient)" stroke-width="2" stroke-linejoin="bevel"/>`;
   const glyph = async (name) => {
     const asset = source.assets[`digits/time/${name}`];
     const svg = await readFile(path.join(project, 'assets', asset.svg), 'utf8');
-    const opening = svg.match(/^<svg[^>]*>/)[0];
-    const transform = svg.match(/<\/defs><g transform="([^"]*)">/)[1];
-    const d = svg.match(/<path d="([^"]+)" fill="url\(#clockFill\)"/)[1];
-    return save(`aod/${name}`, sharp(Buffer.from(`${opening}${gradient}<g transform="${transform}">${outline(d)}</g></svg>`)));
+    return save(`aod/${name}`, sharp(Buffer.from(gradientClockSvg(svg))));
   };
   const digits = await Promise.all(Array.from({ length: 10 }, (_, n) => glyph(n)));
   const { width, height } = source.assets['digits/time/0'];
   const minusPath = `M${width * .23} ${height * .48} H${width * .77} V${height * .56} H${width * .23} Z`;
-  const minus = await save('aod/minus', sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${gradient}${outline(minusPath)}</svg>`)));
+  const minus = await save('aod/minus', sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${clockGradient}${outline(minusPath)}</svg>`)));
   const colon = await glyph('colon');
   return { digitSet: { digits, minus }, colon };
 }

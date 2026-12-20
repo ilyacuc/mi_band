@@ -14,6 +14,7 @@ import { stageThemeAssets } from '../../.toolkit/builder/assets.ts';
 import { renderThemeSvg } from '../../.toolkit/builder/render.ts';
 import { DEFAULT_SIMULATION, getSourceValue } from '../../.toolkit/core/index.ts';
 import { optimizeFaceResources } from './optimized-resources.mjs';
+import { gradientClockSvg } from './clock-gradient.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -279,15 +280,21 @@ async function recoloredClockSprite(character, colors) {
   const raw = await sharp(Buffer.from(svg), { density: 216 }).resize(width, 62, { fit: 'fill' }).ensureAlpha().raw().toBuffer();
   return rgba(raw, width, 62);
 }
-const clockPalettes = [
-  ['Magenta time', { gradient: ['#f68bd7', '#ec52ba', '#c9369c'], highlight: '#ffd0ed', glow: '#e650b7', outline: '#66dbe8' }],
+async function gradientClockSprite(character) {
+  const svg = await readFile(path.join(directory, 'assets', 'svg', 'digits', 'time', `${character}.svg`), 'utf8');
+  const { data, info } = await sharp(Buffer.from(gradientClockSvg(svg, true))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return rgba(data, info.width, info.height);
+}
+const clockStyles = [
+  ['Magenta time', (character) => recoloredClockSprite(character, { gradient: ['#f68bd7', '#ec52ba', '#c9369c'], highlight: '#ffd0ed', glow: '#e650b7', outline: '#66dbe8' })],
+  ['Gradient time', gradientClockSprite],
 ];
 const originalClockProperty = findBlock(7, elements.get(clockIds[0]).referenceIndex);
 const clockMinus = decodedList(originalClockProperty.readUIntLE(8, 3))[10];
-for (const [name, palette] of clockPalettes) {
-  const images = await Promise.all(Array.from({ length: 10 }, (_, index) => recoloredClockSprite(index, palette)));
+for (const [name, render] of clockStyles) {
+  const images = await Promise.all(Array.from({ length: 10 }, (_, index) => render(index)));
   const digitList = append(3, encodeRgbaList([...images, clockMinus], true).block);
-  const colon = append(2, encodeRgbaBlock(await recoloredClockSprite('colon', palette), true).block);
+  const colon = append(2, encodeRgbaBlock(await render('colon'), true).block);
   const children = clockIds.map((id) => {
     const position = relative(id, clock);
     if (id === 'active-colon') return { ...position, ...colon };
@@ -407,10 +414,10 @@ async function marketPreview() {
   const scenes = [
     { weatherCondition: 1, temperatureC: 16, selections: ['Steps', 'Magenta time', 'DD MMM Weekday', 'Stress', 'Calories'] },
     { weatherCondition: 2, temperatureC: 11, selections: ['Calories', 'Cyan time', 'DD/MM/YYYY', 'Heart rate', 'Battery'] },
-    { weatherCondition: 7, temperatureC: 8, selections: ['Battery', 'Cyan time', 'MM/DD Weekday', 'Steps', 'Calories'] },
+    { weatherCondition: 7, temperatureC: 8, selections: ['Battery', 'Gradient time', 'MM/DD Weekday', 'Steps', 'Calories'] },
     { weatherCondition: 14, temperatureC: -2, selections: ['Steps', 'Magenta time', 'YYYY-MM-DD', 'Heart rate', 'Battery'] },
     { weatherCondition: 4, temperatureC: 12, selections: ['Calories', 'Cyan time', 'MM/DD/YYYY', 'Stress', 'Steps'] },
-    { weatherCondition: 0, temperatureC: 23, dateTime: '2026-12-17T22:41:00', selections: ['Battery', 'Magenta time', 'MMM DD Weekday', 'Calories', 'Steps'] },
+    { weatherCondition: 0, temperatureC: 23, dateTime: '2026-12-17T22:41:00', selections: ['Battery', 'Gradient time', 'MMM DD Weekday', 'Calories', 'Steps'] },
   ];
   const frames = [];
   const delays = [];
@@ -513,7 +520,7 @@ assert.equal(checked.header.id, '261219109');
 assert.equal(checked.header.styleCount, 6);
 assert.deepEqual(checked.warnings, []);
 assert.equal(checked.faces[0].elements.filter((element) => element.referenceType === 8).length, 5);
-assert.equal(checked.faces[0].definitions.filter((definition) => definition.type === 9).length, 22);
+assert.equal(checked.faces[0].definitions.filter((definition) => definition.type === 9).length, 23);
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
 const previewLayers = [];
@@ -526,4 +533,4 @@ for (const choice of choicePreviews) {
 }
 await sharp({ create: { width: 392, height: previewY, channels: 4, background: '#191820' } })
   .composite(previewLayers).png().toFile(path.join(directory, 'build', 'preview-customization.png'));
-console.log(`Customizable face built: ${result.length} bytes, 5 slots, 22 choices.`);
+console.log(`Customizable face built: ${result.length} bytes, 5 slots, 23 choices.`);
