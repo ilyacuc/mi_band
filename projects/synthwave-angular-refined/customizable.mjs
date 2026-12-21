@@ -17,6 +17,7 @@ import { DEFAULT_SIMULATION, getSourceValue } from '../../.toolkit/core/index.ts
 import { optimizeFaceResources } from './optimized-resources.mjs';
 import { gradientClockSvg } from './clock-gradient.mjs';
 import { splitWakeGlyph, wakeFadeFrames, wakeFrameCount, wakeIntervalMs } from './clock-wake.mjs';
+import { horizonWake, horizonWakeSvg } from './horizon-wake.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -498,13 +499,22 @@ const clockCrop = { left: clock.x, top: clock.y, width: clock.width, height: clo
 const backdrop = await sharp(Buffer.from(backdropSvg)).extract(clockCrop).ensureAlpha().raw().toBuffer();
 const visibleBackdrop = await sharp(Buffer.from(previewSvg)).extract(clockCrop).ensureAlpha().raw().toBuffer();
 assert(backdrop.equals(visibleBackdrop), 'Wake fade clock band must have a static backdrop');
-const wakeFrames = wakeFadeFrames(rgba(backdrop, clock.width, clock.height));
-const wakeList = append(3, encodeRgbaList(wakeFrames, true).block);
-const wakeProperty = Buffer.alloc(12);
-reference(wakeProperty, 0, wakeList);
-wakeProperty.writeUInt16LE(wakeIntervalMs, 6);
-wakeProperty.writeUInt16LE(1, 8);
-const wakeAnimation = append(4, wakeProperty);
+
+function oneShotWakeAnimation(frames) {
+  const list = append(3, encodeRgbaList(frames, true).block);
+  const property = Buffer.alloc(12);
+  reference(property, 0, list);
+  property.writeUInt16LE(wakeIntervalMs, 6);
+  property.writeUInt16LE(1, 8);
+  return append(4, property);
+}
+
+const clockWake = oneShotWakeAnimation(wakeFadeFrames(rgba(backdrop, clock.width, clock.height)));
+const horizonFrames = await Promise.all(Array.from({ length: horizonWake.frameCount }, async (_, index) => {
+  const frame = await sharp(Buffer.from(horizonWakeSvg(index))).ensureAlpha().raw().toBuffer();
+  return rgba(frame, horizonWake.width, horizonWake.height);
+}));
+const horizonAnimation = oneShotWakeAnimation(horizonFrames);
 
 function wakeClockElements(choice, aodStyle) {
   const digits = choice.children.filter(({ type }) => type === 7);
@@ -530,7 +540,7 @@ function wakeClockElements(choice, aodStyle) {
   }
   return [
     ...layer('fill', minus),
-    placeholder(clock, wakeAnimation),
+    placeholder(clock, clockWake),
     ...layer('outline', emptyMinus),
   ];
 }
@@ -542,6 +552,7 @@ for (const element of inspected.faces[0].elements) {
   if (element.index === firstHealth) newElements.push(placeholder(health, healthGroup));
   if (element.index === firstActivity) newElements.push(placeholder(activity, activityGroup));
   if (element.index === firstClock) {
+    newElements.push(placeholder(horizonWake, horizonAnimation));
     clockStart = newElements.length;
     newElements.push(...clockElementsByStyle[0]);
   }
@@ -615,8 +626,8 @@ main[22] = 1;
 main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
-// Keep the refined customizable face separate from the original custom face.
-const faceId = '261219109';
+// Give the 1.2.0 release its own installation ID.
+const faceId = '261219111';
 main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
 main.write('Synthwave Angular Refined Custom', 104, 'utf8');
@@ -689,15 +700,15 @@ for (const [index, face] of checked.faces.entries()) {
   assert.equal(result.readUInt32LE(face.header.offset + faceHeaderSize + 68), Number(pairs[index].aod));
   assert.equal(face.elements.filter((element) => element.referenceType === 8).length, index % 2 ? 0 : 4);
   assert.equal(face.definitions.filter((definition) => definition.type === 9).length, index % 2 ? 0 : complicationChoiceCount);
-  const wake = face.elements.filter((element) => element.referenceType === 4 && element.x === clock.x && element.y === clock.y);
-  assert.equal(wake.length, index % 2 ? 0 : 1);
-  if (wake.length) {
-    assert.equal(wake[0].details.intervalMs, wakeIntervalMs);
-    assert.equal(wake[0].details.repeat, 1);
-    const wakeImages = face.definitions.find((definition) => definition.type === 3 && definition.index === wake[0].details.imageListIndex);
+  const wakeAnimations = face.elements.filter(({ referenceType, details }) => referenceType === 4 && details.repeat === 1);
+  assert.equal(wakeAnimations.length, index % 2 ? 0 : 2);
+  for (const animation of wakeAnimations) {
+    assert.equal(animation.details.intervalMs, wakeIntervalMs);
+    const wakeImages = face.definitions.find(({ type, index }) => type === 3 && index === animation.details.imageListIndex);
     const frames = decodeImageListBlock(result, wakeImages.offset);
-    assert.equal(frames.length, wakeFrameCount);
-    assert(frames[0].rgba.every((channel, i) => i % 4 !== 3 || channel === 255));
+    const isClock = animation.y === clock.y;
+    assert.equal(frames.length, isClock ? wakeFrameCount : horizonWake.frameCount);
+    assert(frames[0].rgba.every((channel, i) => i % 4 !== 3 || channel === (isClock ? 255 : 0)));
     assert(frames.at(-1).rgba.every((channel, i) => i % 4 !== 3 || channel === 0));
   }
   for (const definition of face.definitions.filter(({ type }) => type !== 0)) {
@@ -711,7 +722,9 @@ for (const [index, face] of checked.faces.entries()) {
   assert(checkedClockImages.every((image) => !Buffer.from(zero.rgba).equals(image)), 'Duplicate clock appearance');
   checkedClockImages.push(Buffer.from(zero.rgba));
 }
-await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.bin'), result);
+const installFile = `synthwave-angular-refined-customizable-v${previewProject.manifest.version}.bin`;
+assert.equal(path.basename(installFile), installFile, 'Version must fit in an installation filename');
+await writeFile(path.join(dist, installFile), result);
 await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
 console.log(`Shared ${sharedImageBytes} bytes of identical images.`);
 const previewLayers = [];

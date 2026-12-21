@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export const wakeIntervalMs = 24;
-export const wakeFrameCount = 15;
+export const wakeFrameCount = 19;
 
 export function splitWakeGlyph(active, aod) {
   assert.equal(active.width, aod.width);
