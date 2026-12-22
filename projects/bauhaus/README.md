@@ -1,6 +1,6 @@
-# Bauhaus — Mi Band 10 design assets (draft)
+# Bauhaus — Xiaomi Smart Band 10
 
-Original Bauhaus-inspired watch face, targeting standard Xiaomi Smart Band 10 (`o66`, 212 × 520 px). This folder is **artwork and a handoff specification**, not yet a compilable Toolkit project. No `manifest.json` or editor `layout.json` is present at the project root intentionally.
+Bauhaus-inspired watch face for the standard Xiaomi Smart Band 10 (`o66`, 212 × 520 px). The project includes the editable artwork, the native Toolkit layout and active and always-on previews.
 
 ![Five assembled states](assets/preview/states.png)
 
@@ -38,12 +38,18 @@ python -m pip install fonttools
 python projects/bauhaus/assets/source/generate.py
 ```
 
-## Next implementation session
+## Build and preview
 
-1. Read the repo's `MI_BAND_10_WATCH_FACE_REQUIREMENTS.md` and the existing Toolkit projects. Build proper project-root `manifest.json` and Toolkit `layout.json` for `o66`, using a unique nine-digit face ID, the assets and `assets/layout.json` as the design specification.
-2. Bind 24-hour time with leading zeroes, battery percent, battery arc states (0–10), day/month and weekday, Celsius temperature with minus, weather condition artwork, heart rate, steps and step-goal percentage. Preserve the chosen layout and art direction. Use exact weather source mapping from the Toolkit; **the named weather tiles are not asserted to be native code IDs**. Include neutral fallback/missing data and verify the actual firmware's supported mappings. Default example goal is 10,000 but the real goal should use the device's step-goal percentage; use 8 segments in this design, not the older 10-segment steps default.
-3. Use a black, low-lit AOD design separately rather than rendering this bright active face continuously. Decide whether to use the custom silhouettes or a simplified clock.
-4. Review the render at 212×520, including 00:00, 23:59, 100% battery, negative temperature, all ten glyphs, 5-digit step count, 3-digit heart rate, missing readings, goals beyond 100%, and clipping. Current steps row is designed for up to five digits; define a 6-digit fallback (smaller type or constrained display) if required. Test on hardware with the repo's existing toolchain; no firmware binary is included yet.
-5. Keep editable vectors and raster art, validate using the current Toolkit and editor, and export `.face`/`.bin` after device tests.
+Run the build from the repository root with Node.js 22.22+ and the Toolkit dependencies installed.
 
-Design choices: manually rebuilt 0–9 shapes from the selected visual concept, thin structural lines separated from weather art, fixed-size bitmap cells, upright date typography, primary-color battery progression, custom 8-block steps progress. These differ from the original mockup only where needed for a usable, consistent sprite system; final proportions are still tunable.
+```sh
+node projects/bauhaus/build.mjs
+```
+
+The build writes `dist/bauhaus.face`, `dist/bauhaus.bin`, `dist/preview.png` and `dist/preview-aod.png`. Open the project in the shared editor at [localhost:8765/?project=bauhaus](http://127.0.0.1:8765/?project=bauhaus) after starting `node editor/server.mjs`.
+
+The active display shows 24-hour time, date and weekday, battery, weather, Celsius temperature, heart rate and up to six digits of step count. The eight blocks use the band's daily goal percentage. Clear weather switches between the day and night artwork at 06:00 and 20:00 using the band's local time. Other scenes use the reported weather code. Unknown weather and zero heart rate display a dash for the corresponding reading. AOD uses a smaller, dim geometric clock on black.
+
+After changing the source placements or artwork, run `node projects/bauhaus/generate-layout.mjs` to recreate the native layout and its supporting sprites. This command replaces the project-root `layout.json`. A regular build uses the current layout from the editor.
+
+The native package was built and inspected with Band 10 Toolkit. Physical band installation and firmware behavior still need verification.

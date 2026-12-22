@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "id": "261219120",
+  "name": "Bauhaus",
+  "author": "Custom",
+  "version": "1.0.0",
+  "description": "Ivory Bauhaus geometry with sculpted time numerals and live weather artwork.",
+  "device": "xiaomi-smart-band-10",
+  "preview": "generated",
+  "output": "bauhaus",
+  "compiler": {
+    "target": "native",
+    "imageCompression": true
+  }
+}

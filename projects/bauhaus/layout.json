@@ -1,0 +1,731 @@
+{
+  "formatVersion": 1,
+  "canvas": {
+    "width": 212,
+    "height": 520,
+    "clip": "pill"
+  },
+  "assets": {
+    "digitSets": {
+      "time": {
+        "digits": [
+          "assets/png/time/0.png",
+          "assets/png/time/1.png",
+          "assets/png/time/2.png",
+          "assets/png/time/3.png",
+          "assets/png/time/4.png",
+          "assets/png/time/5.png",
+          "assets/png/time/6.png",
+          "assets/png/time/7.png",
+          "assets/png/time/8.png",
+          "assets/png/time/9.png"
+        ],
+        "minus": "assets/runtime/time/minus.png"
+      },
+      "battery": {
+        "digits": [
+          "assets/png/battery/0.png",
+          "assets/png/battery/1.png",
+          "assets/png/battery/2.png",
+          "assets/png/battery/3.png",
+          "assets/png/battery/4.png",
+          "assets/png/battery/5.png",
+          "assets/png/battery/6.png",
+          "assets/png/battery/7.png",
+          "assets/png/battery/8.png",
+          "assets/png/battery/9.png"
+        ],
+        "minus": "assets/png/battery/minus.png"
+      },
+      "temperature": {
+        "digits": [
+          "assets/png/temperature/0.png",
+          "assets/png/temperature/1.png",
+          "assets/png/temperature/2.png",
+          "assets/png/temperature/3.png",
+          "assets/png/temperature/4.png",
+          "assets/png/temperature/5.png",
+          "assets/png/temperature/6.png",
+          "assets/png/temperature/7.png",
+          "assets/png/temperature/8.png",
+          "assets/png/temperature/9.png"
+        ],
+        "minus": "assets/png/temperature/minus.png"
+      },
+      "metrics": {
+        "digits": [
+          "assets/png/metrics/0.png",
+          "assets/png/metrics/1.png",
+          "assets/png/metrics/2.png",
+          "assets/png/metrics/3.png",
+          "assets/png/metrics/4.png",
+          "assets/png/metrics/5.png",
+          "assets/png/metrics/6.png",
+          "assets/png/metrics/7.png",
+          "assets/png/metrics/8.png",
+          "assets/png/metrics/9.png"
+        ],
+        "minus": "assets/png/metrics/minus.png"
+      },
+      "date": {
+        "digits": [
+          "assets/png/date/0.png",
+          "assets/png/date/1.png",
+          "assets/png/date/2.png",
+          "assets/png/date/3.png",
+          "assets/png/date/4.png",
+          "assets/png/date/5.png",
+          "assets/png/date/6.png",
+          "assets/png/date/7.png",
+          "assets/png/date/8.png",
+          "assets/png/date/9.png"
+        ],
+        "minus": "assets/png/date/minus.png"
+      },
+      "steps": {
+        "digits": [
+          "assets/runtime/steps/0.png",
+          "assets/runtime/steps/1.png",
+          "assets/runtime/steps/2.png",
+          "assets/runtime/steps/3.png",
+          "assets/runtime/steps/4.png",
+          "assets/runtime/steps/5.png",
+          "assets/runtime/steps/6.png",
+          "assets/runtime/steps/7.png",
+          "assets/runtime/steps/8.png",
+          "assets/runtime/steps/9.png"
+        ],
+        "minus": "assets/runtime/steps/minus.png"
+      },
+      "aod": {
+        "digits": [
+          "assets/runtime/aod/0.png",
+          "assets/runtime/aod/1.png",
+          "assets/runtime/aod/2.png",
+          "assets/runtime/aod/3.png",
+          "assets/runtime/aod/4.png",
+          "assets/runtime/aod/5.png",
+          "assets/runtime/aod/6.png",
+          "assets/runtime/aod/7.png",
+          "assets/runtime/aod/8.png",
+          "assets/runtime/aod/9.png"
+        ],
+        "minus": "assets/runtime/aod/minus.png"
+      }
+    }
+  },
+  "normal": {
+    "background": "#EF2511",
+    "widgets": [
+      {
+        "id": "background",
+        "type": "image",
+        "asset": "assets/png/layers/background.png",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "allowOverlap": true
+      },
+      {
+        "id": "clear-weather",
+        "type": "image-list",
+        "source": "hour",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/png/weather/clear_night.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/png/weather/clear_day.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/png/weather/clear_night.png"
+          }
+        ],
+        "x": 7,
+        "y": 91,
+        "z": 1,
+        "fallback": "floor",
+        "allowOverlap": true
+      },
+      {
+        "id": "weather",
+        "type": "image-list",
+        "source": "weatherCondition",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/weather/clear-mask.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/runtime/weather/partly_cloudy_day.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/runtime/weather/overcast.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/runtime/weather/rain.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/runtime/weather/thunderstorm.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/runtime/weather/hail.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/runtime/weather/sleet.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/runtime/weather/drizzle.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/runtime/weather/rain.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/runtime/weather/heavy_rain.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/runtime/weather/thunderstorm.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/runtime/weather/snow.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/runtime/weather/fog.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/runtime/weather/sleet.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/runtime/weather/wind.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/runtime/weather/rain.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/runtime/weather/heavy_rain.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/runtime/weather/thunderstorm.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/runtime/weather/snow.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/runtime/weather/wind.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/runtime/weather/fog.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/runtime/weather/wind.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/runtime/weather/fog.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/runtime/weather/snow.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/runtime/weather/unknown.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/runtime/weather/fog.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/runtime/weather/unknown.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/runtime/weather/fog.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/runtime/weather/unknown.png"
+          },
+          {
+            "value": 301,
+            "asset": "assets/runtime/weather/rain.png"
+          },
+          {
+            "value": 302,
+            "asset": "assets/runtime/weather/unknown.png"
+          }
+        ],
+        "x": 7,
+        "y": 91,
+        "z": 2,
+        "fallback": "floor",
+        "allowOverlap": true
+      },
+      {
+        "id": "structure",
+        "type": "image",
+        "asset": "assets/png/layers/structure.png",
+        "x": 0,
+        "y": 0,
+        "z": 3,
+        "allowOverlap": true
+      },
+      {
+        "id": "battery-arc",
+        "type": "image-list",
+        "source": "battery",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/png/battery/arc_000.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/png/battery/arc_010.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/png/battery/arc_020.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/png/battery/arc_030.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/png/battery/arc_040.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/png/battery/arc_050.png"
+          },
+          {
+            "value": 60,
+            "asset": "assets/png/battery/arc_060.png"
+          },
+          {
+            "value": 70,
+            "asset": "assets/png/battery/arc_070.png"
+          },
+          {
+            "value": 80,
+            "asset": "assets/png/battery/arc_080.png"
+          },
+          {
+            "value": 90,
+            "asset": "assets/png/battery/arc_090.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/png/battery/arc_100.png"
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "z": 4,
+        "fallback": "floor",
+        "allowOverlap": true
+      },
+      {
+        "id": "battery",
+        "type": "number",
+        "source": "battery",
+        "digitSet": "battery",
+        "digits": 3,
+        "x": 97,
+        "y": 59,
+        "z": 5,
+        "align": "center",
+        "leadingZero": false,
+        "unitAsset": "assets/png/battery/percent.png"
+      },
+      {
+        "id": "temperature",
+        "type": "number",
+        "source": "temperatureC",
+        "digitSet": "temperature",
+        "digits": 2,
+        "x": 173,
+        "y": 113,
+        "z": 5,
+        "align": "right",
+        "leadingZero": false,
+        "unitAsset": "assets/png/temperature/degree.png"
+      },
+      {
+        "id": "temperature-missing",
+        "type": "image-list",
+        "source": "weatherCondition",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/temperature/visible.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/runtime/temperature/missing.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/runtime/temperature/visible.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/runtime/temperature/missing.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/runtime/temperature/visible.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/runtime/temperature/missing.png"
+          },
+          {
+            "value": 301,
+            "asset": "assets/runtime/temperature/visible.png"
+          },
+          {
+            "value": 302,
+            "asset": "assets/runtime/temperature/missing.png"
+          }
+        ],
+        "x": 113,
+        "y": 113,
+        "z": 6,
+        "fallback": "floor",
+        "allowOverlap": true
+      },
+      {
+        "id": "active-hour-tens",
+        "type": "number",
+        "source": "hourHigh",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 10,
+        "y": 188,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "active-hour-ones",
+        "type": "number",
+        "source": "hourLow",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 54,
+        "y": 188,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "active-colon",
+        "type": "image",
+        "asset": "assets/png/time/colon.png",
+        "x": 98,
+        "y": 188,
+        "z": 10
+      },
+      {
+        "id": "active-minute-tens",
+        "type": "number",
+        "source": "minuteHigh",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 116,
+        "y": 188,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "active-minute-ones",
+        "type": "number",
+        "source": "minuteLow",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 160,
+        "y": 188,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "day",
+        "type": "number",
+        "source": "day",
+        "digitSet": "date",
+        "digits": 2,
+        "x": 29,
+        "y": 288,
+        "z": 11,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "date-dot",
+        "type": "image",
+        "asset": "assets/png/date/dot.png",
+        "x": 59,
+        "y": 288,
+        "z": 11
+      },
+      {
+        "id": "month",
+        "type": "number",
+        "source": "month",
+        "digitSet": "date",
+        "digits": 2,
+        "x": 74,
+        "y": 288,
+        "z": 11,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "weekday",
+        "type": "image-list",
+        "source": "weekday",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/png/date/day_SUN.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/png/date/day_MON.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/png/date/day_TUE.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/png/date/day_WED.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/png/date/day_THU.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/png/date/day_FRI.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/png/date/day_SAT.png"
+          }
+        ],
+        "x": 126,
+        "y": 288,
+        "z": 11,
+        "fallback": "floor"
+      },
+      {
+        "id": "heart",
+        "type": "image",
+        "asset": "assets/png/icons/heart.png",
+        "x": 43,
+        "y": 328,
+        "z": 12,
+        "allowOverlap": true
+      },
+      {
+        "id": "pulse",
+        "type": "number",
+        "source": "heartRate",
+        "digitSet": "metrics",
+        "digits": 3,
+        "x": 137,
+        "y": 325,
+        "z": 12,
+        "align": "right",
+        "leadingZero": false
+      },
+      {
+        "id": "pulse-missing",
+        "type": "image-list",
+        "source": "heartRate",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/runtime/pulse/missing.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/runtime/pulse/visible.png"
+          }
+        ],
+        "x": 115,
+        "y": 325,
+        "z": 13,
+        "fallback": "floor",
+        "allowOverlap": true
+      },
+      {
+        "id": "bpm",
+        "type": "image",
+        "asset": "assets/png/metrics/bpm.png",
+        "x": 141,
+        "y": 338,
+        "z": 12
+      },
+      {
+        "id": "walking",
+        "type": "image",
+        "asset": "assets/png/icons/walk.png",
+        "x": 43,
+        "y": 365,
+        "z": 12
+      },
+      {
+        "id": "steps",
+        "type": "number",
+        "source": "steps",
+        "digitSet": "steps",
+        "digits": 6,
+        "x": 195,
+        "y": 368,
+        "z": 12,
+        "align": "right",
+        "leadingZero": false
+      },
+      {
+        "id": "step-progress",
+        "type": "image-list",
+        "source": "stepProgress",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/png/progress/blocks_00.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/png/progress/blocks_01.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/png/progress/blocks_02.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/png/progress/blocks_03.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/png/progress/blocks_04.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/png/progress/blocks_05.png"
+          },
+          {
+            "value": 69,
+            "asset": "assets/png/progress/blocks_06.png"
+          },
+          {
+            "value": 82,
+            "asset": "assets/png/progress/blocks_07.png"
+          },
+          {
+            "value": 94,
+            "asset": "assets/png/progress/blocks_08.png"
+          }
+        ],
+        "x": 36,
+        "y": 428,
+        "z": 12,
+        "fallback": "floor"
+      }
+    ]
+  },
+  "aod": {
+    "enabled": true,
+    "background": "#000000",
+    "widgets": [
+      {
+        "id": "aod-hour-tens",
+        "type": "number",
+        "source": "hourHigh",
+        "digitSet": "aod",
+        "digits": 1,
+        "x": 37,
+        "y": 233,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "aod-hour-ones",
+        "type": "number",
+        "source": "hourLow",
+        "digitSet": "aod",
+        "digits": 1,
+        "x": 69,
+        "y": 233,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "aod-colon",
+        "type": "image",
+        "asset": "assets/runtime/aod/colon.png",
+        "x": 101,
+        "y": 233,
+        "z": 10
+      },
+      {
+        "id": "aod-minute-tens",
+        "type": "number",
+        "source": "minuteHigh",
+        "digitSet": "aod",
+        "digits": 1,
+        "x": 113,
+        "y": 233,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "aod-minute-ones",
+        "type": "number",
+        "source": "minuteLow",
+        "digitSet": "aod",
+        "digits": 1,
+        "x": 145,
+        "y": 233,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      }
+    ]
+  }
+}

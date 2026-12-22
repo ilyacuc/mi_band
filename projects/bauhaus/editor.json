@@ -1,0 +1,44 @@
+{
+  "sample": {
+    "dateTime": "2026-12-17T10:24:00",
+    "battery": 90,
+    "steps": 8420,
+    "stepGoal": 10000,
+    "heartRate": 72,
+    "weatherCondition": 0,
+    "temperatureC": 23
+  },
+  "weatherVariants": [
+    { "code": 0, "name": "Ясно", "temp": 23 },
+    { "code": 1, "name": "Переменная облачность", "temp": 14 },
+    { "code": 2, "name": "Пасмурно", "temp": 11 },
+    { "code": 7, "name": "Мелкий дождь", "temp": 9 },
+    { "code": 8, "name": "Дождь", "temp": 8 },
+    { "code": 9, "name": "Ливень", "temp": 7 },
+    { "code": 4, "name": "Гроза", "temp": 12 },
+    { "code": 5, "name": "Град", "temp": 4 },
+    { "code": 14, "name": "Снег", "temp": -2 },
+    { "code": 6, "name": "Мокрый снег", "temp": 0 },
+    { "code": 18, "name": "Туман", "temp": 3 },
+    { "code": 20, "name": "Пыльная буря", "temp": 16 },
+    { "code": 99, "name": "Нет данных", "temp": 0 }
+  ],
+  "groups": {
+    "normal": [
+      ["battery-arc", "Индикатор заряда", ["battery-arc"]],
+      ["battery", "Процент заряда", ["battery"]],
+      ["weather", "Погодная композиция", ["clear-weather", "weather"]],
+      ["temperature", "Температура", ["temperature", "temperature-missing"]],
+      ["clock", "Время", ["active-hour-tens", "active-hour-ones", "active-colon", "active-minute-tens", "active-minute-ones"]],
+      ["date", "Дата и день недели", ["day", "date-dot", "month", "weekday"]],
+      ["pulse", "Пульс", ["heart", "pulse", "pulse-missing", "bpm"]],
+      ["steps", "Количество шагов", ["walking", "steps"]],
+      ["step-progress", "Прогресс шагов", ["step-progress"]],
+      ["structure", "Линии композиции", ["structure"]],
+      ["background", "Фон", ["background"]]
+    ],
+    "aod": [
+      ["clock", "Время AOD", ["aod-hour-tens", "aod-hour-ones", "aod-colon", "aod-minute-tens", "aod-minute-ones"]]
+    ]
+  }
+}
