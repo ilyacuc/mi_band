@@ -1,0 +1,1746 @@
+{
+  "formatVersion": 1,
+  "canvas": {
+    "width": 212,
+    "height": 520,
+    "clip": "pill"
+  },
+  "assets": {
+    "digitSets": {
+      "time": {
+        "digits": [
+          "assets/digits/time/0.png",
+          "assets/digits/time/1.png",
+          "assets/digits/time/2.png",
+          "assets/digits/time/3.png",
+          "assets/digits/time/4.png",
+          "assets/digits/time/5.png",
+          "assets/digits/time/6.png",
+          "assets/digits/time/7.png",
+          "assets/digits/time/8.png",
+          "assets/digits/time/9.png"
+        ],
+        "minus": "assets/digits/time/minus.png"
+      },
+      "temperature": {
+        "digits": [
+          "assets/digits/temperature/0.png",
+          "assets/digits/temperature/1.png",
+          "assets/digits/temperature/2.png",
+          "assets/digits/temperature/3.png",
+          "assets/digits/temperature/4.png",
+          "assets/digits/temperature/5.png",
+          "assets/digits/temperature/6.png",
+          "assets/digits/temperature/7.png",
+          "assets/digits/temperature/8.png",
+          "assets/digits/temperature/9.png"
+        ],
+        "minus": "assets/digits/temperature/minus.png"
+      },
+      "battery": {
+        "digits": [
+          "assets/digits/battery/0.png",
+          "assets/digits/battery/1.png",
+          "assets/digits/battery/2.png",
+          "assets/digits/battery/3.png",
+          "assets/digits/battery/4.png",
+          "assets/digits/battery/5.png",
+          "assets/digits/battery/6.png",
+          "assets/digits/battery/7.png",
+          "assets/digits/battery/8.png",
+          "assets/digits/battery/9.png"
+        ],
+        "minus": "assets/digits/battery/minus.png"
+      },
+      "date": {
+        "digits": [
+          "assets/digits/date/0.png",
+          "assets/digits/date/1.png",
+          "assets/digits/date/2.png",
+          "assets/digits/date/3.png",
+          "assets/digits/date/4.png",
+          "assets/digits/date/5.png",
+          "assets/digits/date/6.png",
+          "assets/digits/date/7.png",
+          "assets/digits/date/8.png",
+          "assets/digits/date/9.png"
+        ],
+        "minus": "assets/digits/date/minus.png"
+      },
+      "pulse": {
+        "digits": [
+          "assets/digits/pulse/0.png",
+          "assets/digits/pulse/1.png",
+          "assets/digits/pulse/2.png",
+          "assets/digits/pulse/3.png",
+          "assets/digits/pulse/4.png",
+          "assets/digits/pulse/5.png",
+          "assets/digits/pulse/6.png",
+          "assets/digits/pulse/7.png",
+          "assets/digits/pulse/8.png",
+          "assets/digits/pulse/9.png"
+        ],
+        "minus": "assets/digits/pulse/minus.png"
+      },
+      "steps": {
+        "digits": [
+          "assets/digits/steps/0.png",
+          "assets/digits/steps/1.png",
+          "assets/digits/steps/2.png",
+          "assets/digits/steps/3.png",
+          "assets/digits/steps/4.png",
+          "assets/digits/steps/5.png",
+          "assets/digits/steps/6.png",
+          "assets/digits/steps/7.png",
+          "assets/digits/steps/8.png",
+          "assets/digits/steps/9.png"
+        ],
+        "minus": "assets/digits/steps/minus.png"
+      },
+      "aod": {
+        "digits": [
+          "assets/digits/aod/0.png",
+          "assets/digits/aod/1.png",
+          "assets/digits/aod/2.png",
+          "assets/digits/aod/3.png",
+          "assets/digits/aod/4.png",
+          "assets/digits/aod/5.png",
+          "assets/digits/aod/6.png",
+          "assets/digits/aod/7.png",
+          "assets/digits/aod/8.png",
+          "assets/digits/aod/9.png"
+        ],
+        "minus": "assets/digits/aod/minus.png"
+      }
+    }
+  },
+  "normal": {
+    "background": "#fff5e5",
+    "widgets": [
+      {
+        "id": "background",
+        "type": "image",
+        "asset": "assets/background.png",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "allowOverlap": true
+      },
+      {
+        "id": "battery-arc",
+        "type": "image-list",
+        "source": "battery",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/gauges/battery-arc/0.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/gauges/battery-arc/0.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/gauges/battery-arc/0.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/gauges/battery-arc/1.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/gauges/battery-arc/1.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/gauges/battery-arc/1.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/gauges/battery-arc/1.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/gauges/battery-arc/1.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/gauges/battery-arc/1.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/gauges/battery-arc/2.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/gauges/battery-arc/2.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/gauges/battery-arc/2.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/gauges/battery-arc/2.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/gauges/battery-arc/2.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/gauges/battery-arc/3.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/gauges/battery-arc/3.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/gauges/battery-arc/3.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/gauges/battery-arc/3.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/gauges/battery-arc/3.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/gauges/battery-arc/3.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/gauges/battery-arc/4.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/gauges/battery-arc/4.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/gauges/battery-arc/4.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/gauges/battery-arc/4.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/gauges/battery-arc/4.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/gauges/battery-arc/5.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/gauges/battery-arc/5.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/gauges/battery-arc/5.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/gauges/battery-arc/5.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/gauges/battery-arc/5.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/gauges/battery-arc/5.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/gauges/battery-arc/6.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/gauges/battery-arc/6.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/gauges/battery-arc/6.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/gauges/battery-arc/6.png"
+          },
+          {
+            "value": 35,
+            "asset": "assets/gauges/battery-arc/6.png"
+          },
+          {
+            "value": 36,
+            "asset": "assets/gauges/battery-arc/6.png"
+          },
+          {
+            "value": 37,
+            "asset": "assets/gauges/battery-arc/7.png"
+          },
+          {
+            "value": 38,
+            "asset": "assets/gauges/battery-arc/7.png"
+          },
+          {
+            "value": 39,
+            "asset": "assets/gauges/battery-arc/7.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/gauges/battery-arc/7.png"
+          },
+          {
+            "value": 41,
+            "asset": "assets/gauges/battery-arc/7.png"
+          },
+          {
+            "value": 42,
+            "asset": "assets/gauges/battery-arc/8.png"
+          },
+          {
+            "value": 43,
+            "asset": "assets/gauges/battery-arc/8.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/gauges/battery-arc/8.png"
+          },
+          {
+            "value": 45,
+            "asset": "assets/gauges/battery-arc/8.png"
+          },
+          {
+            "value": 46,
+            "asset": "assets/gauges/battery-arc/8.png"
+          },
+          {
+            "value": 47,
+            "asset": "assets/gauges/battery-arc/8.png"
+          },
+          {
+            "value": 48,
+            "asset": "assets/gauges/battery-arc/9.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/gauges/battery-arc/9.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/gauges/battery-arc/9.png"
+          },
+          {
+            "value": 51,
+            "asset": "assets/gauges/battery-arc/9.png"
+          },
+          {
+            "value": 52,
+            "asset": "assets/gauges/battery-arc/9.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/gauges/battery-arc/10.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/gauges/battery-arc/10.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/gauges/battery-arc/10.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/gauges/battery-arc/10.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/gauges/battery-arc/10.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/gauges/battery-arc/10.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/gauges/battery-arc/11.png"
+          },
+          {
+            "value": 60,
+            "asset": "assets/gauges/battery-arc/11.png"
+          },
+          {
+            "value": 61,
+            "asset": "assets/gauges/battery-arc/11.png"
+          },
+          {
+            "value": 62,
+            "asset": "assets/gauges/battery-arc/11.png"
+          },
+          {
+            "value": 63,
+            "asset": "assets/gauges/battery-arc/11.png"
+          },
+          {
+            "value": 64,
+            "asset": "assets/gauges/battery-arc/12.png"
+          },
+          {
+            "value": 65,
+            "asset": "assets/gauges/battery-arc/12.png"
+          },
+          {
+            "value": 66,
+            "asset": "assets/gauges/battery-arc/12.png"
+          },
+          {
+            "value": 67,
+            "asset": "assets/gauges/battery-arc/12.png"
+          },
+          {
+            "value": 68,
+            "asset": "assets/gauges/battery-arc/12.png"
+          },
+          {
+            "value": 69,
+            "asset": "assets/gauges/battery-arc/12.png"
+          },
+          {
+            "value": 70,
+            "asset": "assets/gauges/battery-arc/13.png"
+          },
+          {
+            "value": 71,
+            "asset": "assets/gauges/battery-arc/13.png"
+          },
+          {
+            "value": 72,
+            "asset": "assets/gauges/battery-arc/13.png"
+          },
+          {
+            "value": 73,
+            "asset": "assets/gauges/battery-arc/13.png"
+          },
+          {
+            "value": 74,
+            "asset": "assets/gauges/battery-arc/13.png"
+          },
+          {
+            "value": 75,
+            "asset": "assets/gauges/battery-arc/14.png"
+          },
+          {
+            "value": 76,
+            "asset": "assets/gauges/battery-arc/14.png"
+          },
+          {
+            "value": 77,
+            "asset": "assets/gauges/battery-arc/14.png"
+          },
+          {
+            "value": 78,
+            "asset": "assets/gauges/battery-arc/14.png"
+          },
+          {
+            "value": 79,
+            "asset": "assets/gauges/battery-arc/14.png"
+          },
+          {
+            "value": 80,
+            "asset": "assets/gauges/battery-arc/14.png"
+          },
+          {
+            "value": 81,
+            "asset": "assets/gauges/battery-arc/15.png"
+          },
+          {
+            "value": 82,
+            "asset": "assets/gauges/battery-arc/15.png"
+          },
+          {
+            "value": 83,
+            "asset": "assets/gauges/battery-arc/15.png"
+          },
+          {
+            "value": 84,
+            "asset": "assets/gauges/battery-arc/15.png"
+          },
+          {
+            "value": 85,
+            "asset": "assets/gauges/battery-arc/15.png"
+          },
+          {
+            "value": 86,
+            "asset": "assets/gauges/battery-arc/15.png"
+          },
+          {
+            "value": 87,
+            "asset": "assets/gauges/battery-arc/16.png"
+          },
+          {
+            "value": 88,
+            "asset": "assets/gauges/battery-arc/16.png"
+          },
+          {
+            "value": 89,
+            "asset": "assets/gauges/battery-arc/16.png"
+          },
+          {
+            "value": 90,
+            "asset": "assets/gauges/battery-arc/16.png"
+          },
+          {
+            "value": 91,
+            "asset": "assets/gauges/battery-arc/16.png"
+          },
+          {
+            "value": 92,
+            "asset": "assets/gauges/battery-arc/17.png"
+          },
+          {
+            "value": 93,
+            "asset": "assets/gauges/battery-arc/17.png"
+          },
+          {
+            "value": 94,
+            "asset": "assets/gauges/battery-arc/17.png"
+          },
+          {
+            "value": 95,
+            "asset": "assets/gauges/battery-arc/17.png"
+          },
+          {
+            "value": 96,
+            "asset": "assets/gauges/battery-arc/17.png"
+          },
+          {
+            "value": 97,
+            "asset": "assets/gauges/battery-arc/17.png"
+          },
+          {
+            "value": 98,
+            "asset": "assets/gauges/battery-arc/18.png"
+          },
+          {
+            "value": 99,
+            "asset": "assets/gauges/battery-arc/18.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/gauges/battery-arc/18.png"
+          }
+        ],
+        "x": 12,
+        "y": 0,
+        "z": 1,
+        "fallback": "exact",
+        "allowOverlap": true
+      },
+      {
+        "id": "battery",
+        "type": "number",
+        "source": "battery",
+        "digitSet": "battery",
+        "digits": 3,
+        "x": 98,
+        "y": 45,
+        "z": 2,
+        "align": "center",
+        "unitAsset": "assets/percent.png"
+      },
+      {
+        "id": "weather-sky",
+        "type": "image-list",
+        "source": "hour",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/weather/day.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/weather/night.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/weather/night.png"
+          }
+        ],
+        "x": 5,
+        "y": 78,
+        "z": 3,
+        "fallback": "exact",
+        "allowOverlap": true
+      },
+      {
+        "id": "weather",
+        "type": "image-list",
+        "source": "weatherCondition",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/weather/clear.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/weather/partly.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/weather/cloudy.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/weather/thunder.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/weather/snow.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/weather/missing.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/weather/missing.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/weather/fog.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/weather/missing.png"
+          },
+          {
+            "value": 99,
+            "asset": "assets/weather/missing.png"
+          },
+          {
+            "value": 301,
+            "asset": "assets/weather/rain.png"
+          },
+          {
+            "value": 302,
+            "asset": "assets/weather/missing.png"
+          }
+        ],
+        "x": 5,
+        "y": 78,
+        "z": 5,
+        "fallback": "exact",
+        "allowOverlap": true
+      },
+      {
+        "id": "temperature",
+        "type": "number",
+        "source": "temperatureC",
+        "digitSet": "temperature",
+        "digits": 2,
+        "x": 185,
+        "y": 97,
+        "z": 4,
+        "align": "right",
+        "unitAsset": "assets/degree.png",
+        "allowOverlap": true
+      },
+      {
+        "id": "horizon",
+        "type": "image",
+        "asset": "assets/horizon.png",
+        "x": 5,
+        "y": 171,
+        "z": 6,
+        "allowOverlap": true
+      },
+      {
+        "id": "hours",
+        "type": "number",
+        "source": "hour",
+        "digitSet": "time",
+        "digits": 2,
+        "x": 13,
+        "y": 214,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "colon",
+        "type": "image",
+        "asset": "assets/time-colon.png",
+        "x": 102,
+        "y": 214,
+        "z": 10
+      },
+      {
+        "id": "minutes",
+        "type": "number",
+        "source": "minute",
+        "digitSet": "time",
+        "digits": 2,
+        "x": 114,
+        "y": 214,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "seconds",
+        "type": "image-list",
+        "source": "second",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/seconds/0.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/seconds/0.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/seconds/0.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/seconds/0.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/seconds/0.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/seconds/1.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/seconds/1.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/seconds/1.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/seconds/1.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/seconds/1.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/seconds/2.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/seconds/2.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/seconds/2.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/seconds/2.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/seconds/2.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/seconds/3.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/seconds/3.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/seconds/3.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/seconds/3.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/seconds/3.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/seconds/4.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/seconds/4.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/seconds/4.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/seconds/4.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/seconds/4.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/seconds/5.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/seconds/5.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/seconds/5.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/seconds/5.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/seconds/5.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/seconds/6.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/seconds/6.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/seconds/6.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/seconds/6.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/seconds/6.png"
+          },
+          {
+            "value": 35,
+            "asset": "assets/seconds/7.png"
+          },
+          {
+            "value": 36,
+            "asset": "assets/seconds/7.png"
+          },
+          {
+            "value": 37,
+            "asset": "assets/seconds/7.png"
+          },
+          {
+            "value": 38,
+            "asset": "assets/seconds/7.png"
+          },
+          {
+            "value": 39,
+            "asset": "assets/seconds/7.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/seconds/8.png"
+          },
+          {
+            "value": 41,
+            "asset": "assets/seconds/8.png"
+          },
+          {
+            "value": 42,
+            "asset": "assets/seconds/8.png"
+          },
+          {
+            "value": 43,
+            "asset": "assets/seconds/8.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/seconds/8.png"
+          },
+          {
+            "value": 45,
+            "asset": "assets/seconds/9.png"
+          },
+          {
+            "value": 46,
+            "asset": "assets/seconds/9.png"
+          },
+          {
+            "value": 47,
+            "asset": "assets/seconds/9.png"
+          },
+          {
+            "value": 48,
+            "asset": "assets/seconds/9.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/seconds/9.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/seconds/10.png"
+          },
+          {
+            "value": 51,
+            "asset": "assets/seconds/10.png"
+          },
+          {
+            "value": 52,
+            "asset": "assets/seconds/10.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/seconds/10.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/seconds/10.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/seconds/11.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/seconds/11.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/seconds/11.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/seconds/11.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/seconds/11.png"
+          }
+        ],
+        "x": 24,
+        "y": 287,
+        "z": 11,
+        "fallback": "exact"
+      },
+      {
+        "id": "day",
+        "type": "number",
+        "source": "day",
+        "digitSet": "date",
+        "digits": 2,
+        "x": 27,
+        "y": 312,
+        "z": 12,
+        "align": "left",
+        "leadingZero": true,
+        "spacing": 3
+      },
+      {
+        "id": "date-dot",
+        "type": "image",
+        "asset": "assets/date-dot.png",
+        "x": 63,
+        "y": 312,
+        "z": 12
+      },
+      {
+        "id": "month",
+        "type": "number",
+        "source": "month",
+        "digitSet": "date",
+        "digits": 2,
+        "x": 76,
+        "y": 312,
+        "z": 12,
+        "align": "left",
+        "leadingZero": true,
+        "spacing": 3
+      },
+      {
+        "id": "weekday",
+        "type": "image-list",
+        "source": "weekday",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/weekdays/SUN.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/weekdays/MON.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/weekdays/TUE.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/weekdays/WED.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/weekdays/THU.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/weekdays/FRI.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/weekdays/SAT.png"
+          }
+        ],
+        "x": 126,
+        "y": 312,
+        "z": 12,
+        "fallback": "exact"
+      },
+      {
+        "id": "heart",
+        "type": "image",
+        "asset": "assets/heart.png",
+        "x": 42,
+        "y": 359,
+        "z": 13
+      },
+      {
+        "id": "pulse",
+        "type": "number",
+        "source": "heartRate",
+        "digitSet": "pulse",
+        "digits": 3,
+        "x": 127,
+        "y": 357,
+        "z": 13,
+        "align": "right"
+      },
+      {
+        "id": "bpm",
+        "type": "image",
+        "asset": "assets/bpm.png",
+        "x": 132,
+        "y": 357,
+        "z": 13
+      },
+      {
+        "id": "steps",
+        "type": "number",
+        "source": "steps",
+        "digitSet": "steps",
+        "digits": 6,
+        "x": 106,
+        "y": 395,
+        "z": 14,
+        "align": "center",
+        "spacing": 1
+      },
+      {
+        "id": "footprints",
+        "type": "image",
+        "asset": "assets/footprints.png",
+        "x": 87,
+        "y": 438,
+        "z": 14
+      },
+      {
+        "id": "steps-arc",
+        "type": "image-list",
+        "source": "stepProgress",
+        "items": [
+          {
+            "value": 0,
+            "asset": "assets/gauges/steps-arc/0.png"
+          },
+          {
+            "value": 1,
+            "asset": "assets/gauges/steps-arc/0.png"
+          },
+          {
+            "value": 2,
+            "asset": "assets/gauges/steps-arc/0.png"
+          },
+          {
+            "value": 3,
+            "asset": "assets/gauges/steps-arc/1.png"
+          },
+          {
+            "value": 4,
+            "asset": "assets/gauges/steps-arc/1.png"
+          },
+          {
+            "value": 5,
+            "asset": "assets/gauges/steps-arc/1.png"
+          },
+          {
+            "value": 6,
+            "asset": "assets/gauges/steps-arc/1.png"
+          },
+          {
+            "value": 7,
+            "asset": "assets/gauges/steps-arc/1.png"
+          },
+          {
+            "value": 8,
+            "asset": "assets/gauges/steps-arc/1.png"
+          },
+          {
+            "value": 9,
+            "asset": "assets/gauges/steps-arc/2.png"
+          },
+          {
+            "value": 10,
+            "asset": "assets/gauges/steps-arc/2.png"
+          },
+          {
+            "value": 11,
+            "asset": "assets/gauges/steps-arc/2.png"
+          },
+          {
+            "value": 12,
+            "asset": "assets/gauges/steps-arc/2.png"
+          },
+          {
+            "value": 13,
+            "asset": "assets/gauges/steps-arc/2.png"
+          },
+          {
+            "value": 14,
+            "asset": "assets/gauges/steps-arc/3.png"
+          },
+          {
+            "value": 15,
+            "asset": "assets/gauges/steps-arc/3.png"
+          },
+          {
+            "value": 16,
+            "asset": "assets/gauges/steps-arc/3.png"
+          },
+          {
+            "value": 17,
+            "asset": "assets/gauges/steps-arc/3.png"
+          },
+          {
+            "value": 18,
+            "asset": "assets/gauges/steps-arc/3.png"
+          },
+          {
+            "value": 19,
+            "asset": "assets/gauges/steps-arc/3.png"
+          },
+          {
+            "value": 20,
+            "asset": "assets/gauges/steps-arc/4.png"
+          },
+          {
+            "value": 21,
+            "asset": "assets/gauges/steps-arc/4.png"
+          },
+          {
+            "value": 22,
+            "asset": "assets/gauges/steps-arc/4.png"
+          },
+          {
+            "value": 23,
+            "asset": "assets/gauges/steps-arc/4.png"
+          },
+          {
+            "value": 24,
+            "asset": "assets/gauges/steps-arc/4.png"
+          },
+          {
+            "value": 25,
+            "asset": "assets/gauges/steps-arc/5.png"
+          },
+          {
+            "value": 26,
+            "asset": "assets/gauges/steps-arc/5.png"
+          },
+          {
+            "value": 27,
+            "asset": "assets/gauges/steps-arc/5.png"
+          },
+          {
+            "value": 28,
+            "asset": "assets/gauges/steps-arc/5.png"
+          },
+          {
+            "value": 29,
+            "asset": "assets/gauges/steps-arc/5.png"
+          },
+          {
+            "value": 30,
+            "asset": "assets/gauges/steps-arc/5.png"
+          },
+          {
+            "value": 31,
+            "asset": "assets/gauges/steps-arc/6.png"
+          },
+          {
+            "value": 32,
+            "asset": "assets/gauges/steps-arc/6.png"
+          },
+          {
+            "value": 33,
+            "asset": "assets/gauges/steps-arc/6.png"
+          },
+          {
+            "value": 34,
+            "asset": "assets/gauges/steps-arc/6.png"
+          },
+          {
+            "value": 35,
+            "asset": "assets/gauges/steps-arc/6.png"
+          },
+          {
+            "value": 36,
+            "asset": "assets/gauges/steps-arc/6.png"
+          },
+          {
+            "value": 37,
+            "asset": "assets/gauges/steps-arc/7.png"
+          },
+          {
+            "value": 38,
+            "asset": "assets/gauges/steps-arc/7.png"
+          },
+          {
+            "value": 39,
+            "asset": "assets/gauges/steps-arc/7.png"
+          },
+          {
+            "value": 40,
+            "asset": "assets/gauges/steps-arc/7.png"
+          },
+          {
+            "value": 41,
+            "asset": "assets/gauges/steps-arc/7.png"
+          },
+          {
+            "value": 42,
+            "asset": "assets/gauges/steps-arc/8.png"
+          },
+          {
+            "value": 43,
+            "asset": "assets/gauges/steps-arc/8.png"
+          },
+          {
+            "value": 44,
+            "asset": "assets/gauges/steps-arc/8.png"
+          },
+          {
+            "value": 45,
+            "asset": "assets/gauges/steps-arc/8.png"
+          },
+          {
+            "value": 46,
+            "asset": "assets/gauges/steps-arc/8.png"
+          },
+          {
+            "value": 47,
+            "asset": "assets/gauges/steps-arc/8.png"
+          },
+          {
+            "value": 48,
+            "asset": "assets/gauges/steps-arc/9.png"
+          },
+          {
+            "value": 49,
+            "asset": "assets/gauges/steps-arc/9.png"
+          },
+          {
+            "value": 50,
+            "asset": "assets/gauges/steps-arc/9.png"
+          },
+          {
+            "value": 51,
+            "asset": "assets/gauges/steps-arc/9.png"
+          },
+          {
+            "value": 52,
+            "asset": "assets/gauges/steps-arc/9.png"
+          },
+          {
+            "value": 53,
+            "asset": "assets/gauges/steps-arc/10.png"
+          },
+          {
+            "value": 54,
+            "asset": "assets/gauges/steps-arc/10.png"
+          },
+          {
+            "value": 55,
+            "asset": "assets/gauges/steps-arc/10.png"
+          },
+          {
+            "value": 56,
+            "asset": "assets/gauges/steps-arc/10.png"
+          },
+          {
+            "value": 57,
+            "asset": "assets/gauges/steps-arc/10.png"
+          },
+          {
+            "value": 58,
+            "asset": "assets/gauges/steps-arc/10.png"
+          },
+          {
+            "value": 59,
+            "asset": "assets/gauges/steps-arc/11.png"
+          },
+          {
+            "value": 60,
+            "asset": "assets/gauges/steps-arc/11.png"
+          },
+          {
+            "value": 61,
+            "asset": "assets/gauges/steps-arc/11.png"
+          },
+          {
+            "value": 62,
+            "asset": "assets/gauges/steps-arc/11.png"
+          },
+          {
+            "value": 63,
+            "asset": "assets/gauges/steps-arc/11.png"
+          },
+          {
+            "value": 64,
+            "asset": "assets/gauges/steps-arc/12.png"
+          },
+          {
+            "value": 65,
+            "asset": "assets/gauges/steps-arc/12.png"
+          },
+          {
+            "value": 66,
+            "asset": "assets/gauges/steps-arc/12.png"
+          },
+          {
+            "value": 67,
+            "asset": "assets/gauges/steps-arc/12.png"
+          },
+          {
+            "value": 68,
+            "asset": "assets/gauges/steps-arc/12.png"
+          },
+          {
+            "value": 69,
+            "asset": "assets/gauges/steps-arc/12.png"
+          },
+          {
+            "value": 70,
+            "asset": "assets/gauges/steps-arc/13.png"
+          },
+          {
+            "value": 71,
+            "asset": "assets/gauges/steps-arc/13.png"
+          },
+          {
+            "value": 72,
+            "asset": "assets/gauges/steps-arc/13.png"
+          },
+          {
+            "value": 73,
+            "asset": "assets/gauges/steps-arc/13.png"
+          },
+          {
+            "value": 74,
+            "asset": "assets/gauges/steps-arc/13.png"
+          },
+          {
+            "value": 75,
+            "asset": "assets/gauges/steps-arc/14.png"
+          },
+          {
+            "value": 76,
+            "asset": "assets/gauges/steps-arc/14.png"
+          },
+          {
+            "value": 77,
+            "asset": "assets/gauges/steps-arc/14.png"
+          },
+          {
+            "value": 78,
+            "asset": "assets/gauges/steps-arc/14.png"
+          },
+          {
+            "value": 79,
+            "asset": "assets/gauges/steps-arc/14.png"
+          },
+          {
+            "value": 80,
+            "asset": "assets/gauges/steps-arc/14.png"
+          },
+          {
+            "value": 81,
+            "asset": "assets/gauges/steps-arc/15.png"
+          },
+          {
+            "value": 82,
+            "asset": "assets/gauges/steps-arc/15.png"
+          },
+          {
+            "value": 83,
+            "asset": "assets/gauges/steps-arc/15.png"
+          },
+          {
+            "value": 84,
+            "asset": "assets/gauges/steps-arc/15.png"
+          },
+          {
+            "value": 85,
+            "asset": "assets/gauges/steps-arc/15.png"
+          },
+          {
+            "value": 86,
+            "asset": "assets/gauges/steps-arc/15.png"
+          },
+          {
+            "value": 87,
+            "asset": "assets/gauges/steps-arc/16.png"
+          },
+          {
+            "value": 88,
+            "asset": "assets/gauges/steps-arc/16.png"
+          },
+          {
+            "value": 89,
+            "asset": "assets/gauges/steps-arc/16.png"
+          },
+          {
+            "value": 90,
+            "asset": "assets/gauges/steps-arc/16.png"
+          },
+          {
+            "value": 91,
+            "asset": "assets/gauges/steps-arc/16.png"
+          },
+          {
+            "value": 92,
+            "asset": "assets/gauges/steps-arc/17.png"
+          },
+          {
+            "value": 93,
+            "asset": "assets/gauges/steps-arc/17.png"
+          },
+          {
+            "value": 94,
+            "asset": "assets/gauges/steps-arc/17.png"
+          },
+          {
+            "value": 95,
+            "asset": "assets/gauges/steps-arc/17.png"
+          },
+          {
+            "value": 96,
+            "asset": "assets/gauges/steps-arc/17.png"
+          },
+          {
+            "value": 97,
+            "asset": "assets/gauges/steps-arc/17.png"
+          },
+          {
+            "value": 98,
+            "asset": "assets/gauges/steps-arc/18.png"
+          },
+          {
+            "value": 99,
+            "asset": "assets/gauges/steps-arc/18.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/gauges/steps-arc/18.png"
+          }
+        ],
+        "x": 12,
+        "y": 428,
+        "z": 1,
+        "fallback": "exact",
+        "allowOverlap": true
+      }
+    ]
+  },
+  "aod": {
+    "enabled": true,
+    "background": "#000000",
+    "widgets": [
+      {
+        "id": "hours",
+        "type": "number",
+        "source": "hour",
+        "digitSet": "aod",
+        "digits": 2,
+        "x": 41,
+        "y": 222,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      },
+      {
+        "id": "colon",
+        "type": "image",
+        "asset": "assets/aod-colon.png",
+        "x": 102,
+        "y": 222,
+        "z": 10
+      },
+      {
+        "id": "minutes",
+        "type": "number",
+        "source": "minute",
+        "digitSet": "aod",
+        "digits": 2,
+        "x": 111,
+        "y": 222,
+        "z": 10,
+        "align": "left",
+        "leadingZero": true
+      }
+    ]
+  }
+}

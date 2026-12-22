@@ -1,0 +1,37 @@
+{
+  "sample": {
+    "dateTime": "2026-12-17T10:24:34",
+    "battery": 84,
+    "steps": 8420,
+    "stepGoal": 10000,
+    "heartRate": 72,
+    "weatherCondition": 0,
+    "temperatureC": 23
+  },
+  "weatherVariants": [
+    { "code": 0, "name": "Ясно", "temp": 23 },
+    { "code": 1, "name": "Переменная облачность", "temp": 16 },
+    { "code": 2, "name": "Пасмурно", "temp": 11 },
+    { "code": 7, "name": "Дождь", "temp": 8 },
+    { "code": 4, "name": "Гроза", "temp": 12 },
+    { "code": 14, "name": "Снег", "temp": -2 },
+    { "code": 18, "name": "Туман", "temp": 5 },
+    { "code": 99, "name": "Нет данных", "temp": 0 }
+  ],
+  "groups": {
+    "normal": [
+      ["background", "Фон", ["background"]],
+      ["battery", "Заряд батареи", ["battery-arc", "battery"]],
+      ["weather", "Погода и температура", ["weather-sky", "weather", "temperature"]],
+      ["horizon", "Волна", ["horizon"]],
+      ["clock", "Время", ["hours", "colon", "minutes"]],
+      ["seconds", "Секундный секвенсор", ["seconds"]],
+      ["date", "Дата и день недели", ["day", "date-dot", "month", "weekday"]],
+      ["pulse", "Пульс", ["heart", "pulse", "bpm"]],
+      ["steps", "Шаги", ["steps", "footprints", "steps-arc"]]
+    ],
+    "aod": [
+      ["clock", "Время AOD", ["hours", "colon", "minutes"]]
+    ]
+  }
+}

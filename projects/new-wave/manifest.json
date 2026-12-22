@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "id": "261219112",
+  "name": "New Wave",
+  "author": "Custom",
+  "version": "1.0.0",
+  "description": "Cream and primary-color watch face with geometric weather, a seconds sequencer and segmented progress arcs.",
+  "device": "xiaomi-smart-band-10",
+  "preview": "generated",
+  "output": "new-wave",
+  "compiler": { "target": "native", "imageCompression": true }
+}

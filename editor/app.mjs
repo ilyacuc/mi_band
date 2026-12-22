@@ -347,7 +347,7 @@ const fields = [
 
 function updateSimulation() {
   for (const [id, key] of fields) $(id).value = simulation[key];
-  $('date-time').value = simulation.dateTime.slice(0, 16);
+  $('date-time').value = simulation.dateTime.slice(0, 19);
   $('condition').value = simulation.weatherCondition;
   scheduleRender();
 }
