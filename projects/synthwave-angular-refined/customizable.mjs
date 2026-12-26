@@ -627,7 +627,7 @@ main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
 // Give the 1.2.0 release its own installation ID.
-const faceId = '261219111';
+const faceId = '261219114';
 main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
 main.write('Synthwave Angular Refined Custom', 104, 'utf8');
