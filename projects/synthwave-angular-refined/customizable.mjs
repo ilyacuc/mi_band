@@ -287,9 +287,9 @@ async function recoloredClockSprite(character, colors) {
   const raw = await sharp(Buffer.from(svg), { density: 216 }).resize(width, 62, { fit: 'fill' }).ensureAlpha().raw().toBuffer();
   return rgba(raw, width, 62);
 }
-async function gradientClockSprite(character, filled = true, stroke) {
+async function gradientClockSprite(character) {
   const svg = await readFile(path.join(directory, 'assets', 'svg', 'digits', 'time', `${character}.svg`), 'utf8');
-  const { data, info } = await sharp(Buffer.from(gradientClockSvg(svg, filled, stroke))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(Buffer.from(gradientClockSvg(svg, true))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return rgba(data, info.width, info.height);
 }
 const clockStyles = [
@@ -400,16 +400,33 @@ const firstUpper = elements.get(upperIds[0]).index;
 const firstDate = elements.get(dateIds[0]).index;
 const removed = new Set([...healthIds, ...activityIds, ...clockIds, ...upperIds, ...dateIds].map((id) => elements.get(id).index));
 
-const aodColors = ['#10e5ff', '#ec52ba', 'url(#aodGradient)'];
-const aodStyles = await Promise.all(clockChoices.map(async (choice, index) => {
-  const frames = await Promise.all(Array.from({ length: 10 }, (_, n) => gradientClockSprite(n, false, aodColors[index])));
-  const colon = await gradientClockSprite('colon', false, aodColors[index]);
-  const minus = decodeImageListBlock(aod[3][0].bytes, 0)[10];
-  const sections = aod.map((blocks) => [...blocks]);
-  sections[2][0] = { ...sections[2][0], bytes: Buffer.from(encodeRgbaBlock(colon, true).block) };
-  sections[3][0] = { ...sections[3][0], bytes: Buffer.from(encodeRgbaList([...frames, minus], true).block) };
-  return { name: choice.name, sections, frames, colon };
-}));
+const aodDigitMasks = decodeImageListBlock(aod[3][0].bytes, 0);
+const aodColonMask = decodeImageBlock(aod[2][0].bytes, 0);
+const aodStyles = clockChoices.map((choice) => {
+  const digits = choice.children.filter(({ type }) => type === 7);
+  const sourceLists = new Set(digits.map(({ index }) => findBlock(7, index).readUIntLE(8, 3)));
+  assert.equal(sourceLists.size, 1, 'Clock digits must share a sprite list');
+  const activeDigits = decodedList([...sourceLists][0]);
+  assert.equal(activeDigits.length, aodDigitMasks.length);
+  const splitDigits = activeDigits.map((digit, index) => splitWakeGlyph(digit, aodDigitMasks[index]));
+  const colon = choice.children.find(({ type }) => type === 2);
+  const splitColon = splitWakeGlyph(decodedImage(colon.index), aodColonMask);
+
+  function layer(digitFrames, colonFrame) {
+    return {
+      digitList: append(3, encodeRgbaList(digitFrames, true).block),
+      colonImage: append(2, encodeRgbaBlock(colonFrame, true).block),
+    };
+  }
+  const frames = splitDigits.map(({ outline }) => outline);
+  return {
+    name: choice.name,
+    frames,
+    colon: splitColon.outline,
+    fill: layer(splitDigits.map(({ fill }) => fill), splitColon.fill),
+    outline: layer(frames, splitColon.outline),
+  };
+});
 
 async function renderAod(style, simulation) {
   const digits = ['hourHigh', 'hourLow', null, 'minuteHigh', 'minuteLow'];
@@ -516,20 +533,8 @@ const horizonFrames = await Promise.all(Array.from({ length: horizonWake.frameCo
 }));
 const horizonAnimation = oneShotWakeAnimation(horizonFrames);
 
-function wakeClockElements(choice, aodStyle) {
-  const digits = choice.children.filter(({ type }) => type === 7);
-  const sourceLists = new Set(digits.map(({ index }) => findBlock(7, index).readUIntLE(8, 3)));
-  assert.equal(sourceLists.size, 1, 'Clock digits must share a sprite list');
-  const activeDigits = decodedList([...sourceLists][0]);
-  const splitDigits = aodStyle.frames.map((frame, i) => splitWakeGlyph(activeDigits[i], frame));
-  const colon = choice.children.find(({ type }) => type === 2);
-  const splitColon = splitWakeGlyph(decodedImage(colon.index), aodStyle.colon);
-  const minus = activeDigits[10];
-  const emptyMinus = { ...minus, rgba: Buffer.alloc(minus.rgba.length) };
-
-  function layer(part, minusFrame) {
-    const digitList = append(3, encodeRgbaList([...splitDigits.map((digit) => digit[part]), minusFrame], true).block);
-    const colonImage = append(2, encodeRgbaBlock(splitColon[part], true).block);
+function wakeClockElements(choice, { fill, outline }) {
+  function layer({ digitList, colonImage }) {
     return choice.children.map((child) => {
       const slot = { x: clock.x + child.x, y: clock.y + child.y };
       if (child.type === 2) return placeholder(slot, colonImage);
@@ -539,9 +544,9 @@ function wakeClockElements(choice, aodStyle) {
     });
   }
   return [
-    ...layer('fill', minus),
+    ...layer(fill),
     placeholder(clock, clockWake),
-    ...layer('outline', emptyMinus),
+    ...layer(outline),
   ];
 }
 
@@ -576,7 +581,12 @@ for (const [index, choice] of clockChoices.entries()) {
   const clockImage = await tile(clock, choice.children, samples, '#00000000');
   const full = await sharp(Buffer.from(previewSvg)).composite([{ input: await png(clockImage), left: clock.x, top: clock.y }]).ensureAlpha().raw().toBuffer();
   const preview = Buffer.from(encodeRgbaBlock(rgba(full, layout.canvas.width, layout.canvas.height), true).block);
-  pairs.push({ name: choice.name, sections, preview, aod: false }, { name: choice.name, sections: aodStyles[index].sections, aod: true });
+  // Use the optimized wake outline in AOD so even palette conversion is shared.
+  const { digitList, colonImage } = aodStyles[index].outline;
+  const aodSections = aod.map((blocks) => [...blocks]);
+  aodSections[2][0] = { ...aodSections[2][0], bytes: findBlock(2, colonImage.index) };
+  aodSections[3][0] = { ...aodSections[3][0], bytes: findBlock(3, digitList.index) };
+  pairs.push({ name: choice.name, sections, preview, aod: false }, { name: choice.name, sections: aodSections, aod: true });
 }
 
 // Every theme has its own reachable resources and globally distinct definition
@@ -626,8 +636,7 @@ main[22] = 1;
 main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
-// Give the 1.2.0 release its own installation ID.
-const faceId = '261219114';
+const faceId = '261219115';
 main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
 main.write('Synthwave Angular Refined Custom', 104, 'utf8');
@@ -695,6 +704,14 @@ assert.equal(checked.header.faceCount, 6);
 assert.equal(checked.header.namedFaces, true);
 const checkedResources = new Set();
 const checkedClockImages = [];
+function clockSpriteOffset(face, element) {
+  const type = element.referenceType === 7 ? 3 : 2;
+  const index = element.details?.imageListIndex ?? element.referenceIndex;
+  const sprite = face.definitions.find((definition) => definition.type === type && definition.index === index);
+  assert(sprite, 'Missing clock sprite');
+  return sprite.offset;
+}
+
 for (const [index, face] of checked.faces.entries()) {
   assert.equal(face.header.name, pairs[index].name);
   assert.equal(result.readUInt32LE(face.header.offset + faceHeaderSize + 68), Number(pairs[index].aod));
@@ -710,6 +727,14 @@ for (const [index, face] of checked.faces.entries()) {
     assert.equal(frames.length, isClock ? wakeFrameCount : horizonWake.frameCount);
     assert(frames[0].rgba.every((channel, i) => i % 4 !== 3 || channel === (isClock ? 255 : 0)));
     assert(frames.at(-1).rgba.every((channel, i) => i % 4 !== 3 || channel === 0));
+    if (isClock) {
+      const sleeping = checked.faces[index + 1];
+      for (const [i, aodElement] of sleeping.elements.entries()) {
+        const outline = face.elements[animation.index + 1 + i];
+        assert.deepEqual([outline.x, outline.y, outline.dataSource], [aodElement.x, aodElement.y, aodElement.dataSource]);
+        assert.equal(clockSpriteOffset(face, outline), clockSpriteOffset(sleeping, aodElement), 'Wake outline and AOD must share their sprite');
+      }
+    }
   }
   for (const definition of face.definitions.filter(({ type }) => type !== 0)) {
     const key = `${definition.type}:${definition.index}`;
