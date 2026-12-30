@@ -22,7 +22,7 @@ import { splitWakeGlyph, wakeFadeFrames, wakeFrameCount, wakeIntervalMs } from '
 import { horizonWake, horizonWakeSvg } from './horizon-wake.mjs';
 import { labelArt } from './label-art.mjs';
 import { installFilename, watchFaceLocale } from './localization.mjs';
-import { gaugeSvg } from './gauge-art.mjs';
+import { gaugeProgressSteps, gaugeSize, gaugeSvg, lowerGaugeMaskSvg } from './gauge-art.mjs';
 import { buildSolarCorrections } from './solar-scene.mjs';
 import { buildUvIndex } from './uv-index.mjs';
 
@@ -235,19 +235,36 @@ healthChoices.push({ name: 'Battery', children: [
 ] });
 const kcal = await image(labelArt(locale.calorieUnit, 46, 26, 22, colors.cyan), 46, 31);
 const calorieValue = alternate('steps-value', '0823', { digits: 6 });
+async function solidGaugeList(lower) {
+  const { width, height } = gaugeSize;
+  const frames = await Promise.all(Array.from({ length: gaugeProgressSteps + 1 }, async (_, frame) => {
+    const svg = gaugeSvg(lower, frame / gaugeProgressSteps, { solid: true });
+    const bytes = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+    return rgba(bytes, width, height);
+  }));
+  return append(3, encodeRgbaList(frames, true).block);
+}
+
 const stepsGauge = layout.normal.widgets.find(({ id }) => id === 'steps-gauge');
 const stepsProperty = findBlock(7, elements.get(stepsGauge.id).referenceIndex);
 const firstGoalFrames = stepsGauge.items.filter(({ value }) => value <= 100).length;
+assert.equal(firstGoalFrames, gaugeProgressSteps + 1, 'Refresh the standard gauge assets before packaging');
 const cyanFrames = decodedList(stepsProperty.readUIntLE(8, 3)).slice(0, firstGoalFrames);
 const cyanList = append(3, encodeRgbaList(cyanFrames, true).block);
 const cyanGauge = { imageList: cyanList.index, propertyLength: 16 + 4 * firstGoalFrames };
 const nativeStepsGauge = alternate(stepsGauge.id, '1021', cyanGauge);
 const calorieGauge = alternate(stepsGauge.id, '1023', cyanGauge);
 const lowerBatteryGauge = alternate(stepsGauge.id, '0841', cyanGauge);
+const lowerSolidList = await solidGaugeList(true);
+const lowerSolidGauge = { ...cyanGauge, imageList: lowerSolidList.index };
+const solidStepsGauge = alternate(stepsGauge.id, '1021', lowerSolidGauge);
+const solidCalorieGauge = alternate(stepsGauge.id, '1023', lowerSolidGauge);
+const solidLowerBatteryGauge = alternate(stepsGauge.id, '0841', lowerSolidGauge);
 const gaugePosition = relative(stepsGauge.id, activity);
 
-// The Lua layer belongs to the active face. Only the alternate lower choices
-// restore the background over the step gauge before drawing their own gauges.
+// Both step choices share the Lua-controlled overflow. The segmented
+// choice paints the background through a stencil to restore gaps in the arc.
+// The calorie and battery choices cover the entire step gauge.
 const gaugeBackdropTheme = {
   ...layout.normal,
   widgets: layout.normal.widgets.filter(({ id }) => id === 'background'),
@@ -259,6 +276,9 @@ const gaugeBackdropPixels = await sharp(Buffer.from(gaugeBackdropSvg))
   .ensureAlpha().raw().toBuffer();
 const gaugeBackdrop = append(2, encodeRgbaBlock(rgba(gaugeBackdropPixels, gaugeWidth, gaugeHeight), true).block);
 const gaugeCover = { ...gaugePosition, ...gaugeBackdrop };
+const maskedBackdrop = await sharp(gaugeBackdropPixels, { raw: { width: gaugeWidth, height: gaugeHeight, channels: 4 } })
+  .composite([{ input: Buffer.from(lowerGaugeMaskSvg()), blend: 'dest-out' }]).raw().toBuffer();
+const stepStencil = { ...gaugePosition, ...append(2, encodeRgbaBlock(rgba(maskedBackdrop, gaugeWidth, gaugeHeight), true).block) };
 
 function luaFile(filename, data) {
   const name = Buffer.from(`lua/${filename}`, 'ascii');
@@ -271,20 +291,35 @@ function luaFile(filename, data) {
   return append(5, bytes);
 }
 
-const overflowFrames = firstGoalFrames - 1;
-const overlaySprites = await Promise.all(Array.from({ length: overflowFrames + 1 }, (_, index) => {
-  const progress = index === 0 ? 0.015 : index / overflowFrames;
-  return sharp(Buffer.from(gaugeSvg(true, 1 + progress, true))).png().toBuffer();
-}));
+const overflowFrames = gaugeProgressSteps;
+const overlaySprites = await Promise.all(
+  ['red', 'neon'].flatMap((color, lap) => Array.from({ length: overflowFrames }, async (_, index) => {
+    const frame = index + 1;
+    const ratio = lap + 1 + frame / overflowFrames;
+    const svg = gaugeSvg(true, ratio, { solid: true, redOnly: true });
+    const filename = `step-${color}-${String(frame).padStart(2, '0')}.png`;
+    return [filename, await sharp(Buffer.from(svg)).png().toBuffer()];
+  })),
+);
 const stepChildren = activityIds.slice(0, -1).map((id) => relative(id, activity));
+const calorieChildren = [{ ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }];
+const lowerBatteryChildren = [{ ...batteryPercent, x: 54, y: 37 }];
 const activityChoices = [
-  { name: 'Steps', children: stepChildren,
+  { name: 'Steps', children: [stepStencil, ...stepChildren],
     previewChildren: [...stepChildren, { ...gaugePosition, ...nativeStepsGauge }] },
   { name: 'Calories', children: [
-    gaugeCover, { ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }, { ...gaugePosition, ...calorieGauge },
+    gaugeCover, ...calorieChildren, { ...gaugePosition, ...calorieGauge },
   ] },
   { name: 'Battery', children: [
-    gaugeCover, { ...batteryPercent, x: 54, y: 37 }, { ...gaugePosition, ...lowerBatteryGauge },
+    gaugeCover, ...lowerBatteryChildren, { ...gaugePosition, ...lowerBatteryGauge },
+  ] },
+  { name: 'Steps · Solid', children: stepChildren,
+    previewChildren: [...stepChildren, { ...gaugePosition, ...solidStepsGauge }] },
+  { name: 'Calories · Solid', children: [
+    gaugeCover, ...calorieChildren, { ...gaugePosition, ...solidCalorieGauge },
+  ] },
+  { name: 'Battery · Solid', children: [
+    gaugeCover, ...lowerBatteryChildren, { ...gaugePosition, ...solidLowerBatteryGauge },
   ] },
 ];
 const clockChoices = [{ name: 'Cyan time', children: clockIds.map((id) => relative(id, clock)) }];
@@ -338,16 +373,25 @@ const batteryDigits = await Promise.all([...Array.from({ length: 10 }, (_, n) =>
   return rgba(data, info.width, info.height);
 }));
 const upperDigits = append(3, encodeRgbaList(batteryDigits, true).block);
+const upperSolidList = await solidGaugeList(false);
+const solidUpperBatteryGauge = alternate('battery-gauge', '0841', { imageList: upperSolidList.index });
 const upperChoices = [{ name: 'Battery', children: upperIds.map((id) => relative(id, upper)) }];
+const upperSolidChoices = [{ name: 'Battery · Solid',
+  children: [{ ...relative('battery-gauge', upper), ...solidUpperBatteryGauge }, batteryPercent] }];
 for (const [name, source, progress, captionText] of [
   ['Steps', '0821', '1021', locale.stepsCaption],
   ['Calories', '0823', '1023', locale.calorieUnit.toUpperCase()],
 ]) {
   const gauge = alternate('battery-gauge', progress);
+  const solidGauge = alternate('battery-gauge', progress, { imageList: upperSolidList.index });
   const value = alternate('heart-rate', source, { digits: 6, noUnit: true, align: 2, imageList: upperDigits.index });
   const caption = await image(labelArt(captionText, 64, 15, 13, colors.lavender), 64, 18);
-  upperChoices.push({ name, children: [{ ...gauge, x: 0, y: 0 }, { ...value, x: 93, y: 27 }, { ...caption, x: 61, y: 53 }] });
+  const readout = [{ ...value, x: 93, y: 27 }, { ...caption, x: 61, y: 53 }];
+  const position = relative('battery-gauge', upper);
+  upperChoices.push({ name, children: [{ ...position, ...gauge }, ...readout] });
+  upperSolidChoices.push({ name: `${name} · Solid`, children: [{ ...position, ...solidGauge }, ...readout] });
 }
+upperChoices.push(...upperSolidChoices);
 
 const dayPart = { child: relative('day', date), width: 36 };
 const monthPart = { child: relative('month', date), width: 36 };
@@ -544,7 +588,7 @@ const sceneScript = luaFile('scene.lua', Buffer.from([
 const sceneSprites = [
   ...solar.sprites,
   ...uv.sprites,
-  ...overlaySprites.map((bytes, index) => [`step-red-${String(index + 1).padStart(2, '0')}.png`, bytes]),
+  ...overlaySprites,
 ].map(([filename, bytes]) => luaFile(filename, bytes));
 const previewTheme = { ...previewProject.layout.normal, widgets: previewProject.layout.normal.widgets.filter(({ id }) => !clockIds.includes(id)) };
 const previewSimulation = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72, weatherCondition: 0, temperatureC: 23 };
@@ -608,7 +652,7 @@ for (const element of inspected.faces[0].elements) {
   if (element.index === firstDate) newElements.push(placeholder(date, dateGroup));
   if (!removed.has(element.index)) newElements.push(normal[0][element.index].bytes);
   if (element.index === landscapeIndex) {
-    newElements.push(placeholder(stepsGauge, nativeStepsGauge));
+    newElements.push(placeholder(stepsGauge, solidStepsGauge));
     newElements.push(placeholder({ x: 0, y: 0 }, sceneScript));
   }
 }

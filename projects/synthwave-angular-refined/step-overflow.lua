@@ -3,21 +3,27 @@ overlay:clear_flag(lvgl.FLAG.CLICKABLE)
 overlay:add_flag(lvgl.FLAG.HIDDEN)
 
 local steps, target
-local displayed = 0
+local displayed
 
 local function refresh()
-    local frame = 0
-    if steps and target and steps > target then
-        frame = 1 + math.min(FRAME_COUNT, math.floor((steps - target) * FRAME_COUNT / target))
+    local filename
+    if steps and target then
+        if steps > 2 * target then
+            local frame = math.floor((steps - 2 * target) * FRAME_COUNT / target)
+            filename = string.format("step-neon-%02d.png", math.max(1, math.min(FRAME_COUNT, frame)))
+        elseif steps > target then
+            local frame = math.floor((steps - target) * FRAME_COUNT / target)
+            if frame > 0 then filename = string.format("step-red-%02d.png", frame) end
+        end
     end
-    if frame == displayed then return end
-    if frame == 0 then
-        overlay:add_flag(lvgl.FLAG.HIDDEN)
-    else
-        overlay:set { src = directory .. string.format("step-red-%02d.png", frame) }
+    if filename == displayed then return end
+    if filename then
+        overlay:set { src = directory .. filename }
         overlay:clear_flag(lvgl.FLAG.HIDDEN)
+    else
+        overlay:add_flag(lvgl.FLAG.HIDDEN)
     end
-    displayed = frame
+    displayed = filename
 end
 
 local function observe(key, minimum, onValue)

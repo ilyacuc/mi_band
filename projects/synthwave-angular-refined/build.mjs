@@ -15,7 +15,7 @@ import { DEFAULT_SIMULATION, selectImageListItem, WEATHER_CONDITIONS } from '../
 import { showsStepOverflow, stepProgressPercent } from '../../step-progress.mjs';
 import { createAnimations } from './animations.mjs';
 import { clockGradient, gradientClockSvg } from './clock-gradient.mjs';
-import { gaugeSize, gaugeSvg } from './gauge-art.mjs';
+import { gaugeProgressSteps, gaugeSize, gaugeSvg } from './gauge-art.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const project = path.dirname(fileURLToPath(import.meta.url));
@@ -77,14 +77,12 @@ function list(id, source, items, x, y, z, options = {}) {
 }
 
 async function gauge(group, dataSource, z) {
-  // Retain the 4% progress increments. A frame can partially fill a segment.
-  const progressSteps = 25;
   const lower = group === 'steps';
-  const lastFrame = lower ? 2 * progressSteps : progressSteps;
+  const lastFrame = lower ? 2 * gaugeProgressSteps : gaugeProgressSteps;
   const items = await Promise.all(Array.from({ length: lastFrame + 1 }, async (_, frame) => {
-    const ratio = frame / progressSteps;
+    const ratio = frame / gaugeProgressSteps;
     const key = `gauges/${group}/${String(frame).padStart(2, '0')}`;
-    return { value: frame * 100 / progressSteps, asset: await save(key, sharp(Buffer.from(gaugeSvg(lower, ratio)))) };
+    return { value: Math.ceil(ratio * 100), asset: await save(key, sharp(Buffer.from(gaugeSvg(lower, ratio)))) };
   }));
   const x = (source.screen.width - gaugeSize.width) / 2;
   const y = lower ? source.screen.height - gaugeSize.height - 1 : 1;
@@ -285,7 +283,11 @@ else if (process.argv.includes('--refresh-weather')) {
 else if (process.argv.includes('--refresh-battery')) await batteryValue(source.layout);
 else if (process.argv.includes('--refresh-aod')) await aodSprites();
 else if (process.argv.includes('--refresh-gauges')) {
-  await Promise.all([gauge('battery', 'battery', 1), gauge('steps', 'stepProgress', 15)]);
+  const layoutFile = path.join(project, 'layout.json');
+  const layout = JSON.parse(await readFile(layoutFile, 'utf8'));
+  const gauges = await Promise.all([gauge('battery', 'battery', 1), gauge('steps', 'stepProgress', 15)]);
+  for (const { id, items } of gauges) layout.normal.widgets.find((widget) => widget.id === id).items = items;
+  await writeFile(layoutFile, `${JSON.stringify(layout, null, 2)}\n`);
 }
 const build = await packageProject(project);
 const { layout } = build.project;

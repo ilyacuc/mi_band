@@ -159,100 +159,128 @@
             "asset": "assets/runtime/gauges/battery/01.png"
           },
           {
-            "value": 8,
+            "value": 7,
             "asset": "assets/runtime/gauges/battery/02.png"
           },
           {
-            "value": 12,
+            "value": 10,
             "asset": "assets/runtime/gauges/battery/03.png"
           },
           {
-            "value": 16,
+            "value": 13,
             "asset": "assets/runtime/gauges/battery/04.png"
           },
           {
-            "value": 20,
+            "value": 16,
             "asset": "assets/runtime/gauges/battery/05.png"
           },
           {
-            "value": 24,
+            "value": 19,
             "asset": "assets/runtime/gauges/battery/06.png"
           },
           {
-            "value": 28,
+            "value": 22,
             "asset": "assets/runtime/gauges/battery/07.png"
           },
           {
-            "value": 32,
+            "value": 25,
             "asset": "assets/runtime/gauges/battery/08.png"
           },
           {
-            "value": 36,
+            "value": 29,
             "asset": "assets/runtime/gauges/battery/09.png"
           },
           {
-            "value": 40,
+            "value": 32,
             "asset": "assets/runtime/gauges/battery/10.png"
           },
           {
-            "value": 44,
+            "value": 35,
             "asset": "assets/runtime/gauges/battery/11.png"
           },
           {
-            "value": 48,
+            "value": 38,
             "asset": "assets/runtime/gauges/battery/12.png"
           },
           {
-            "value": 52,
+            "value": 41,
             "asset": "assets/runtime/gauges/battery/13.png"
           },
           {
-            "value": 56,
+            "value": 44,
             "asset": "assets/runtime/gauges/battery/14.png"
           },
           {
-            "value": 60,
+            "value": 47,
             "asset": "assets/runtime/gauges/battery/15.png"
           },
           {
-            "value": 64,
+            "value": 50,
             "asset": "assets/runtime/gauges/battery/16.png"
           },
           {
-            "value": 68,
+            "value": 54,
             "asset": "assets/runtime/gauges/battery/17.png"
           },
           {
-            "value": 72,
+            "value": 57,
             "asset": "assets/runtime/gauges/battery/18.png"
           },
           {
-            "value": 76,
+            "value": 60,
             "asset": "assets/runtime/gauges/battery/19.png"
           },
           {
-            "value": 80,
+            "value": 63,
             "asset": "assets/runtime/gauges/battery/20.png"
           },
           {
-            "value": 84,
+            "value": 66,
             "asset": "assets/runtime/gauges/battery/21.png"
           },
           {
-            "value": 88,
+            "value": 69,
             "asset": "assets/runtime/gauges/battery/22.png"
           },
           {
-            "value": 92,
+            "value": 72,
             "asset": "assets/runtime/gauges/battery/23.png"
           },
           {
-            "value": 96,
+            "value": 75,
             "asset": "assets/runtime/gauges/battery/24.png"
           },
           {
-            "value": 100,
+            "value": 79,
             "asset": "assets/runtime/gauges/battery/25.png"
+          },
+          {
+            "value": 82,
+            "asset": "assets/runtime/gauges/battery/26.png"
+          },
+          {
+            "value": 85,
+            "asset": "assets/runtime/gauges/battery/27.png"
+          },
+          {
+            "value": 88,
+            "asset": "assets/runtime/gauges/battery/28.png"
+          },
+          {
+            "value": 91,
+            "asset": "assets/runtime/gauges/battery/29.png"
+          },
+          {
+            "value": 94,
+            "asset": "assets/runtime/gauges/battery/30.png"
+          },
+          {
+            "value": 97,
+            "asset": "assets/runtime/gauges/battery/31.png"
+          },
+          {
+            "value": 100,
+            "asset": "assets/runtime/gauges/battery/32.png"
           }
         ],
         "fallback": "floor"
@@ -1319,200 +1347,256 @@
             "asset": "assets/runtime/gauges/steps/01.png"
           },
           {
-            "value": 8,
+            "value": 7,
             "asset": "assets/runtime/gauges/steps/02.png"
           },
           {
-            "value": 12,
+            "value": 10,
             "asset": "assets/runtime/gauges/steps/03.png"
           },
           {
-            "value": 16,
+            "value": 13,
             "asset": "assets/runtime/gauges/steps/04.png"
           },
           {
-            "value": 20,
+            "value": 16,
             "asset": "assets/runtime/gauges/steps/05.png"
           },
           {
-            "value": 24,
+            "value": 19,
             "asset": "assets/runtime/gauges/steps/06.png"
           },
           {
-            "value": 28,
+            "value": 22,
             "asset": "assets/runtime/gauges/steps/07.png"
           },
           {
-            "value": 32,
+            "value": 25,
             "asset": "assets/runtime/gauges/steps/08.png"
           },
           {
-            "value": 36,
+            "value": 29,
             "asset": "assets/runtime/gauges/steps/09.png"
           },
           {
-            "value": 40,
+            "value": 32,
             "asset": "assets/runtime/gauges/steps/10.png"
           },
           {
-            "value": 44,
+            "value": 35,
             "asset": "assets/runtime/gauges/steps/11.png"
           },
           {
-            "value": 48,
+            "value": 38,
             "asset": "assets/runtime/gauges/steps/12.png"
           },
           {
-            "value": 52,
+            "value": 41,
             "asset": "assets/runtime/gauges/steps/13.png"
           },
           {
-            "value": 56,
+            "value": 44,
             "asset": "assets/runtime/gauges/steps/14.png"
           },
           {
-            "value": 60,
+            "value": 47,
             "asset": "assets/runtime/gauges/steps/15.png"
           },
           {
-            "value": 64,
+            "value": 50,
             "asset": "assets/runtime/gauges/steps/16.png"
           },
           {
-            "value": 68,
+            "value": 54,
             "asset": "assets/runtime/gauges/steps/17.png"
           },
           {
-            "value": 72,
+            "value": 57,
             "asset": "assets/runtime/gauges/steps/18.png"
           },
           {
-            "value": 76,
+            "value": 60,
             "asset": "assets/runtime/gauges/steps/19.png"
           },
           {
-            "value": 80,
+            "value": 63,
             "asset": "assets/runtime/gauges/steps/20.png"
           },
           {
-            "value": 84,
+            "value": 66,
             "asset": "assets/runtime/gauges/steps/21.png"
           },
           {
-            "value": 88,
+            "value": 69,
             "asset": "assets/runtime/gauges/steps/22.png"
           },
           {
-            "value": 92,
+            "value": 72,
             "asset": "assets/runtime/gauges/steps/23.png"
           },
           {
-            "value": 96,
+            "value": 75,
             "asset": "assets/runtime/gauges/steps/24.png"
           },
           {
-            "value": 100,
+            "value": 79,
             "asset": "assets/runtime/gauges/steps/25.png"
           },
           {
-            "value": 104,
+            "value": 82,
             "asset": "assets/runtime/gauges/steps/26.png"
           },
           {
-            "value": 108,
+            "value": 85,
             "asset": "assets/runtime/gauges/steps/27.png"
           },
           {
-            "value": 112,
+            "value": 88,
             "asset": "assets/runtime/gauges/steps/28.png"
           },
           {
-            "value": 116,
+            "value": 91,
             "asset": "assets/runtime/gauges/steps/29.png"
           },
           {
-            "value": 120,
+            "value": 94,
             "asset": "assets/runtime/gauges/steps/30.png"
           },
           {
-            "value": 124,
+            "value": 97,
             "asset": "assets/runtime/gauges/steps/31.png"
           },
           {
-            "value": 128,
+            "value": 100,
             "asset": "assets/runtime/gauges/steps/32.png"
           },
           {
-            "value": 132,
+            "value": 104,
             "asset": "assets/runtime/gauges/steps/33.png"
           },
           {
-            "value": 136,
+            "value": 107,
             "asset": "assets/runtime/gauges/steps/34.png"
           },
           {
-            "value": 140,
+            "value": 110,
             "asset": "assets/runtime/gauges/steps/35.png"
           },
           {
-            "value": 144,
+            "value": 113,
             "asset": "assets/runtime/gauges/steps/36.png"
           },
           {
-            "value": 148,
+            "value": 116,
             "asset": "assets/runtime/gauges/steps/37.png"
           },
           {
-            "value": 152,
+            "value": 119,
             "asset": "assets/runtime/gauges/steps/38.png"
           },
           {
-            "value": 156,
+            "value": 122,
             "asset": "assets/runtime/gauges/steps/39.png"
           },
           {
-            "value": 160,
+            "value": 125,
             "asset": "assets/runtime/gauges/steps/40.png"
           },
           {
-            "value": 164,
+            "value": 129,
             "asset": "assets/runtime/gauges/steps/41.png"
           },
           {
-            "value": 168,
+            "value": 132,
             "asset": "assets/runtime/gauges/steps/42.png"
           },
           {
-            "value": 172,
+            "value": 135,
             "asset": "assets/runtime/gauges/steps/43.png"
           },
           {
-            "value": 176,
+            "value": 138,
             "asset": "assets/runtime/gauges/steps/44.png"
           },
           {
-            "value": 180,
+            "value": 141,
             "asset": "assets/runtime/gauges/steps/45.png"
           },
           {
-            "value": 184,
+            "value": 144,
             "asset": "assets/runtime/gauges/steps/46.png"
           },
           {
-            "value": 188,
+            "value": 147,
             "asset": "assets/runtime/gauges/steps/47.png"
           },
           {
-            "value": 192,
+            "value": 150,
             "asset": "assets/runtime/gauges/steps/48.png"
           },
           {
-            "value": 196,
+            "value": 154,
             "asset": "assets/runtime/gauges/steps/49.png"
           },
           {
-            "value": 200,
+            "value": 157,
             "asset": "assets/runtime/gauges/steps/50.png"
+          },
+          {
+            "value": 160,
+            "asset": "assets/runtime/gauges/steps/51.png"
+          },
+          {
+            "value": 163,
+            "asset": "assets/runtime/gauges/steps/52.png"
+          },
+          {
+            "value": 166,
+            "asset": "assets/runtime/gauges/steps/53.png"
+          },
+          {
+            "value": 169,
+            "asset": "assets/runtime/gauges/steps/54.png"
+          },
+          {
+            "value": 172,
+            "asset": "assets/runtime/gauges/steps/55.png"
+          },
+          {
+            "value": 175,
+            "asset": "assets/runtime/gauges/steps/56.png"
+          },
+          {
+            "value": 179,
+            "asset": "assets/runtime/gauges/steps/57.png"
+          },
+          {
+            "value": 182,
+            "asset": "assets/runtime/gauges/steps/58.png"
+          },
+          {
+            "value": 185,
+            "asset": "assets/runtime/gauges/steps/59.png"
+          },
+          {
+            "value": 188,
+            "asset": "assets/runtime/gauges/steps/60.png"
+          },
+          {
+            "value": 191,
+            "asset": "assets/runtime/gauges/steps/61.png"
+          },
+          {
+            "value": 194,
+            "asset": "assets/runtime/gauges/steps/62.png"
+          },
+          {
+            "value": 197,
+            "asset": "assets/runtime/gauges/steps/63.png"
+          },
+          {
+            "value": 200,
+            "asset": "assets/runtime/gauges/steps/64.png"
           }
         ],
         "fallback": "floor"
