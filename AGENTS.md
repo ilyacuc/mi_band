@@ -1,3 +1,7 @@
+# Default watch face
+
+- Use Synthwave Angular Refined unless the user specifies another watch face.
+
 # Delivering Synthwave Angular Refined
 
 - For every new version, bump the project manifest version and assign a new, unused watch face ID in the customizable binary header.
