@@ -2,6 +2,10 @@
 
 - Use Synthwave Angular Refined unless the user specifies another watch face.
 
+# Publishing watch face builds
+
+- After each successful watch face build, commit the build-related changes and push them to `origin/main`.
+
 # Delivering Synthwave Angular Refined
 
 - For every new version, bump the project manifest version and assign a new, unused watch face ID in the customizable binary header.
