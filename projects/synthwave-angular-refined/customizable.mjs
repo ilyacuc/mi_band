@@ -1,8 +1,7 @@
 // Experimental native Band 10 complication slots. Run after building the normal face.
-// Pass --default-clock=gradient to build a separate gradient-first edition.
 // Binary format evidence: Pill Dial (elfimov-design) and Pills Maker's bin-format.md.
 // This module uses only Synthwave's own artwork and writes a separate test face.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -22,7 +21,7 @@ import { gradientClockSvg } from './clock-gradient.mjs';
 import { splitWakeGlyph, wakeFadeFrames, wakeFrameCount, wakeIntervalMs } from './clock-wake.mjs';
 import { horizonWake, horizonWakeSvg } from './horizon-wake.mjs';
 import { labelArt } from './label-art.mjs';
-import { clockVariant, installFilename, watchFaceLocale } from './localization.mjs';
+import { installFilename, watchFaceLocale } from './localization.mjs';
 import { gaugeSvg } from './gauge-art.mjs';
 import { buildSolarCorrections } from './solar-scene.mjs';
 
@@ -30,12 +29,9 @@ const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.u
 const { values } = parseArgs({ options: {
   'input-directory': { type: 'string' },
   'locale': { type: 'string', default: 'en' },
-  'default-clock': { type: 'string', default: 'cyan' },
   'market-preview': { type: 'boolean' },
 } });
 const locale = watchFaceLocale(values.locale);
-const defaultClock = values['default-clock'];
-const variant = clockVariant(defaultClock);
 const directory = values['input-directory'] ?? path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(directory, 'dist');
 const previewProject = await loadProject(directory);
@@ -330,7 +326,7 @@ for (const [name, render] of clockStyles) {
   });
   clockChoices.push({ name, children });
 }
-const defaultIndex = clockChoices.findIndex(({ name }) => name === variant.choice);
+const defaultIndex = clockChoices.findIndex(({ name }) => name === 'Gradient time');
 assert(defaultIndex >= 0);
 const [defaultChoice] = clockChoices.splice(defaultIndex, 1);
 clockChoices.unshift(defaultChoice);
@@ -687,12 +683,11 @@ main[22] = 1;
 main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
-const faceId = locale.faceIds[defaultClock];
-const faceName = defaultClock === 'gradient' ? locale.gradientName : locale.name;
+const faceId = locale.faceId;
 main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
-assert(Buffer.byteLength(faceName) < 60);
-main.write(faceName, 104, 60, 'utf8');
+assert(Buffer.byteLength(locale.name) < 60);
+main.write(locale.name, 104, 60, 'utf8');
 // Paired long headers use the same style name and mark the sleeping face.
 const headers = pairs.map(({ name, aod }) => {
   const header = Buffer.alloc(faceHeaderSize + 72);
@@ -758,7 +753,7 @@ const result = Buffer.concat(parts);
 assert.equal(result.length, offset);
 const checked = inspectWatchFace(result);
 assert.equal(checked.header.id, faceId);
-assert.equal(checked.header.name, faceName);
+assert.equal(checked.header.name, locale.name);
 assert.equal(checked.header.styleCount, 6);
 assert.deepEqual(checked.warnings, []);
 assert.equal(checked.header.faceCount, 6);
@@ -813,10 +808,8 @@ for (const [index, face] of checked.faces.entries()) {
   checkedClockImages.push(Buffer.from(zero.rgba));
 }
 const installFile = installFilename(previewProject.manifest.version);
-const releaseDirectory = path.join(dist, variant.directory);
-await mkdir(releaseDirectory, { recursive: true });
-await writeFile(path.join(releaseDirectory, installFile), result);
-await writeFile(path.join(releaseDirectory, 'synthwave-angular-refined-customizable.face'), result);
+await writeFile(path.join(dist, installFile), result);
+await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
 console.log(`Shared ${sharedImageBytes} bytes of identical images.`);
 const previewLayers = [];
 let previewY = 10;
