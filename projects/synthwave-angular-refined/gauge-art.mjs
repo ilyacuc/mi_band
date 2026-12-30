@@ -32,7 +32,7 @@ function segment(start, end, lower, color) {
   return `<path d="${ribbon(start, end, lower)}" fill="${color}" stroke="${color}" stroke-width="${cornerStroke}" stroke-linejoin="round"/>`;
 }
 
-export function gaugeSvg(lower, fillRatio) {
+export function gaugeSvg(lower, fillRatio, redOnly = false) {
   const activeColor = lower ? '#42eeff' : 'url(#neon)';
   const dim = lower ? '#182b3f' : '#312039';
   const fillAngle = startAngle + Math.min(fillRatio, 1) * (endAngle - startAngle);
@@ -60,7 +60,7 @@ export function gaugeSvg(lower, fillRatio) {
       active.push(`<path d="M${point(start, highlightRadius, lower)} ${arc(highlightRadius, filledEnd, lower)}" fill="none" stroke="#fff4ff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`);
     }
   }
-  const lit = active.join('');
+  const lit = redOnly ? '' : active.join('');
   const red = overflow.join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${gaugeSize.width}" height="${gaugeSize.height}">
     <defs>
@@ -71,6 +71,6 @@ export function gaugeSvg(lower, fillRatio) {
         <feGaussianBlur stdDeviation="2.1"/>
       </filter>
     </defs>
-    ${track.join('')}<g opacity=".36" filter="url(#halo)">${lit}${red}</g>${lit}${red}
+    ${redOnly ? '' : track.join('')}<g opacity=".36" filter="url(#halo)">${lit}${red}</g>${lit}${red}
   </svg>`;
 }

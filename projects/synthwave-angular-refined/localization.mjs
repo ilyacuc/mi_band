@@ -4,14 +4,14 @@ import path from 'node:path';
 const locales = {
   en: {
     name: 'Synthwave Angular Refined Custom',
-    faceId: '261219123',
+    faceId: '261219132',
     months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
     calorieUnit: 'kcal',
     stepsCaption: 'STEPS',
   },
   ru: {
     name: 'Synthwave Angular Refined (Русский)',
-    faceId: '261219124',
+    faceId: '261219133',
     months: ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЯ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'],
     weekdays: ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
     pulseUnit: 'УД/МИН',

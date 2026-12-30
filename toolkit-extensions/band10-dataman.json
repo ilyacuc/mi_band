@@ -1,0 +1,76 @@
+{
+  "device": "xiaomi-smart-band-10",
+  "interface": "lua-dataman",
+  "valueScale": 256,
+  "observation": {
+    "probe": "band10-dataman-probe-v0.1.0",
+    "faceId": "261219131",
+    "deviceCount": 1,
+    "firmwareVersion": null
+  },
+  "groups": {
+    "Steps": {
+      "healthStepCount": { "label": "Step count", "status": "observed" },
+      "healthStepTarget": { "label": "Live step target", "status": "observed" },
+      "healthStepProgress": { "label": "Firmware progress", "status": "observed" }
+    },
+    "Activity": {
+      "healthStepKiloMeter": { "label": "Distance", "status": "observed" },
+      "healthExerciseDuration": { "label": "Active duration", "status": "observed" },
+      "healthExerciseProgress": { "label": "Active progress", "status": "observed" },
+      "healthStandCount": { "label": "Standing count", "status": "observed" },
+      "healthStandProgress": { "label": "Standing progress", "status": "observed" },
+      "healthCalorie": { "label": "Active calories", "status": "observed" }
+    },
+    "Heart & oxygen": {
+      "healthHeartRate": { "label": "Heart rate", "status": "observed" },
+      "healthHeartRateMin": { "label": "Minimum heart rate", "status": "observed" },
+      "healthHeartRateMax": { "label": "Maximum heart rate", "status": "observed" },
+      "healthOxygenSpO2": { "label": "Oxygen saturation", "status": "no-reading" },
+      "healthPressureIndex": { "label": "Stress index", "status": "observed" }
+    },
+    "Sleep & recovery": {
+      "healthSleepDuration": { "label": "Sleep duration", "status": "no-reading" },
+      "healthSleepDurationMinute": { "label": "Duration minutes", "status": "no-reading" },
+      "healthSleepScore": { "label": "Sleep score", "status": "no-reading" },
+      "healthSleepQuality": { "label": "Sleep quality", "status": "no-reading" },
+      "healthSleepTargetProgress": { "label": "Sleep target progress", "status": "observed" },
+      "healthMiscRecoveryTime": { "label": "Recovery time", "status": "no-reading" }
+    },
+    "Vitality & sleep": {
+      "healthMiscTodayVitalityValue": { "label": "Today's vitality", "status": "observed" },
+      "healthMiscSevenDaysVitalityValue": { "label": "Seven-day vitality", "status": "observed" },
+      "healthMiscRunPowerIndex": { "label": "Run power index", "status": "no-reading" },
+      "healthSleepHRV": { "label": "Sleep HRV (probe)", "status": "no-reading" },
+      "healthSleepTarget": { "label": "Sleep target (probe)", "status": "no-reading" }
+    },
+    "Weather": {
+      "weatherCurrentTemperature": { "label": "Current temperature", "status": "observed" },
+      "weatherCurrentHumidity": { "label": "Humidity", "status": "observed" },
+      "weatherCurrentUVIndex": { "label": "UV index", "status": "observed" },
+      "weatherCurrentAirQualityIndex": { "label": "Air quality index", "status": "observed" },
+      "weatherCurrentChanceOfRain": { "label": "Chance of rain", "status": "no-reading" },
+      "weatherCurrentPressure": { "label": "Atmospheric pressure", "status": "observed" }
+    },
+    "Sun times": {
+      "weatherCurrentSunRiseHour": { "label": "Sunrise hour", "status": "observed" },
+      "weatherCurrentSunRiseMinute": { "label": "Sunrise minute", "status": "observed" },
+      "weatherCurrentSunSetHour": { "label": "Sunset hour", "status": "observed" },
+      "weatherCurrentSunSetMinute": { "label": "Sunset minute", "status": "observed" }
+    },
+    "System": {
+      "systemStatusBattery": { "label": "Battery", "status": "observed" },
+      "systemStatusCharge": { "label": "Charge state", "status": "observed" },
+      "systemStatusDisturb": { "label": "Do not disturb", "status": "observed" },
+      "systemStatusBluetooth": { "label": "Bluetooth state", "status": "observed" }
+    },
+    "Goal candidates": {
+      "healthCalorieTarget": { "label": "CalorieTarget", "status": "observed" },
+      "healthCalorieValueTarget": { "label": "CalorieValueTarget", "status": "no-reading" },
+      "healthExerciseTarget": { "label": "ExerciseTarget", "status": "observed" },
+      "healthExerciseDurationTarget": { "label": "ExerciseDurationTarget", "status": "no-reading" },
+      "healthStandTarget": { "label": "StandTarget", "status": "observed" },
+      "healthStandCountTarget": { "label": "StandCountTarget", "status": "no-reading" }
+    }
+  }
+}

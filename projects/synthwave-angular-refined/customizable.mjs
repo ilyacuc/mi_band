@@ -22,6 +22,8 @@ import { splitWakeGlyph, wakeFadeFrames, wakeFrameCount, wakeIntervalMs } from '
 import { horizonWake, horizonWakeSvg } from './horizon-wake.mjs';
 import { labelArt } from './label-art.mjs';
 import { installFilename, watchFaceLocale } from './localization.mjs';
+import { gaugeSvg } from './gauge-art.mjs';
+import { buildSolarCorrections } from './solar-scene.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const { values } = parseArgs({ options: {
@@ -137,6 +139,8 @@ async function tile(slot, children, values = samples, background = '#000') {
     layers.push({ input: await png(decoded), left, top });
   };
   for (const child of children) {
+    // The gear menu uses a static sample below the second goal.
+    if (child.type === 5) continue;
     if (child.type === 2) {
       await place(decodedImage(child.index), child.x, child.y);
       continue;
@@ -237,10 +241,39 @@ const firstGoalFrames = stepsGauge.items.filter(({ value }) => value <= 100).len
 const cyanFrames = decodedList(stepsProperty.readUIntLE(8, 3)).slice(0, firstGoalFrames);
 const cyanList = append(3, encodeRgbaList(cyanFrames, true).block);
 const cyanGauge = { imageList: cyanList.index, propertyLength: 16 + 4 * firstGoalFrames };
+const nativeStepsGauge = alternate(stepsGauge.id, '1021', cyanGauge);
 const calorieGauge = alternate(stepsGauge.id, '1023', cyanGauge);
 const lowerBatteryGauge = alternate(stepsGauge.id, '0841', cyanGauge);
+const gaugePosition = relative(stepsGauge.id, activity);
+
+function luaFile(filename, data) {
+  const name = Buffer.from(`lua/${filename}`, 'ascii');
+  assert(name.length <= 255 && data.length <= 0xffffff);
+  const bytes = Buffer.alloc(Math.ceil((20 + name.length + data.length) / 4) * 4);
+  bytes.writeUIntLE(data.length, 0, 3);
+  bytes[3] = name.length;
+  name.copy(bytes, 20);
+  data.copy(bytes, 20 + name.length);
+  return append(5, bytes);
+}
+
+const overflowFrames = firstGoalFrames - 1;
+const overlaySprites = await Promise.all(Array.from({ length: overflowFrames + 1 }, (_, index) => {
+  const progress = index === 0 ? 0.015 : index / overflowFrames;
+  return sharp(Buffer.from(gaugeSvg(true, 1 + progress, true))).png().toBuffer();
+}));
+const script = await readFile(new URL('./step-overflow.lua', import.meta.url), 'utf8');
+const overflowScript = luaFile('step-overflow.lua', Buffer.from(
+  `local GAUGE_X, GAUGE_Y = ${stepsGauge.x}, ${stepsGauge.y}\nlocal FRAME_COUNT = ${overflowFrames}\n${script}`,
+));
+const overflowSprites = overlaySprites.map((sprite, index) =>
+  luaFile(`step-red-${String(index + 1).padStart(2, '0')}.png`, sprite));
 const activityChoices = [
-  { name: 'Steps', children: activityIds.map((id) => relative(id, activity)) },
+  { name: 'Steps', children: [
+    ...activityIds.slice(0, -1).map((id) => relative(id, activity)),
+    { ...gaugePosition, ...nativeStepsGauge },
+    { ...overflowScript, x: 0, y: 0 },
+  ] },
   { name: 'Calories', children: [
     { ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }, { ...calorieGauge, x: 0, y: 20 },
   ] },
@@ -487,6 +520,16 @@ async function marketPreview() {
 if (values['market-preview']) await marketPreview();
 
 const previewAssets = await stageThemeAssets(previewProject, 'normal', path.join(directory, 'build', 'assets-normal'));
+const solar = await buildSolarCorrections(previewProject, previewAssets);
+const solarSource = await readFile(new URL('./solar-scene.lua', import.meta.url), 'utf8');
+const solarScript = luaFile('solar-scene.lua', Buffer.from(
+  `local SOLAR_X, SOLAR_Y = ${solar.x}, ${solar.y}\nlocal FALLBACK_RISE, FALLBACK_SET = ${solar.sunrise}, ${solar.sunset}\n${solarSource}`,
+));
+const solarSprites = solar.sprites.map(([filename, bytes]) => luaFile(filename, bytes));
+const luaAssetsByScript = new Map([
+  [overflowScript.index, overflowSprites],
+  [solarScript.index, solarSprites],
+]);
 const previewTheme = { ...previewProject.layout.normal, widgets: previewProject.layout.normal.widgets.filter(({ id }) => !clockIds.includes(id)) };
 const previewSimulation = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72, weatherCondition: 0, temperatureC: 23 };
 const previewSvg = await renderThemeSvg(previewProject, previewTheme, previewAssets, previewSimulation);
@@ -534,6 +577,7 @@ function wakeClockElements(choice, { fill, outline }) {
 }
 
 const clockElementsByStyle = clockChoices.map((choice, index) => wakeClockElements(choice, aodStyles[index]));
+const landscapeIndex = elements.get('landscape').index;
 const newElements = [];
 let clockStart;
 for (const element of inspected.faces[0].elements) {
@@ -547,6 +591,7 @@ for (const element of inspected.faces[0].elements) {
   if (element.index === firstUpper) newElements.push(placeholder(upper, upperGroup));
   if (element.index === firstDate) newElements.push(placeholder(date, dateGroup));
   if (!removed.has(element.index)) newElements.push(normal[0][element.index].bytes);
+  if (element.index === landscapeIndex) newElements.push(placeholder({ x: 0, y: 0 }, solarScript));
 }
 normal[0] = newElements.map((bytes, index) => ({ bytes, index, type: 0 }));
 
@@ -585,11 +630,15 @@ function isolateTheme(sections) {
     const source = sections[type].find((block) => block.index === index);
     assert(source, `Missing theme reference ${key}`);
     const bytes = Buffer.from(source.bytes);
-    const target = { type, index: type === 0 ? index : nextIndex[type]++, bytes };
+    const target = { type, index: type === 0 || type === 5 ? index : nextIndex[type]++, bytes };
     mapped.set(key, target);
     output[type].push(target);
     const remap = (offset) => reference(bytes, offset, copyBlock(bytes[offset + 3], bytes.readUIntLE(offset, 3)));
     if (type === 0 || type === 4) remap(0);
+    // Lua loads its embedded PNGs by filename instead of descriptor index.
+    if (type === 5) {
+      for (const sprite of luaAssetsByScript.get(index) ?? []) copyBlock(5, sprite.index);
+    }
     if (type === 7) {
       assert([1, 2].includes(bytes[3] >> 4), 'Unsupported theme widget class');
       remap(8);
@@ -654,12 +703,17 @@ for (const [index, { sections, preview }] of pairs.entries()) {
       const descriptor = descriptorTables[type];
       const start = i * 16;
       reference(descriptor, start, block);
-      // Share only identical image payloads. Each theme still has its own
+      // Share identical image and Lua payloads. Each theme still has its own
       // descriptor indexes, properties and independently generated previews.
-      const key = (type === 2 || type === 3)
+      const key = (type === 2 || type === 3 || type === 5)
         ? `${type}:${createHash('sha256').update(block.bytes).digest('hex')}` : undefined;
       let location = key === undefined ? undefined : imageOffsets.get(key);
       if (location === undefined) {
+        if (type === 5 && offset % 4) {
+          const padding = Buffer.alloc(4 - offset % 4);
+          parts.push(padding);
+          offset += padding.length;
+        }
         location = offset;
         if (key !== undefined) imageOffsets.set(key, location);
         parts.push(block.bytes);
@@ -727,7 +781,7 @@ for (const [index, face] of checked.faces.entries()) {
       }
     }
   }
-  for (const definition of face.definitions.filter(({ type }) => type !== 0)) {
+  for (const definition of face.definitions.filter(({ type }) => type !== 0 && type !== 5)) {
     const key = `${definition.type}:${definition.index}`;
     assert(!checkedResources.has(key), `Duplicate theme resource ${key}`);
     checkedResources.add(key);
