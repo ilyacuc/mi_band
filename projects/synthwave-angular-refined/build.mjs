@@ -11,7 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packageProject } from '../../.toolkit/builder/package.ts';
 import { renderPreviewPng, renderThemeSvg } from '../../.toolkit/builder/render.ts';
-import { DEFAULT_SIMULATION, WEATHER_CONDITIONS } from '../../.toolkit/core/index.ts';
+import { DEFAULT_SIMULATION, selectImageListItem, WEATHER_CONDITIONS } from '../../.toolkit/core/index.ts';
+import { showsStepOverflow, stepProgressPercent } from '../../step-progress.mjs';
 import { createAnimations } from './animations.mjs';
 import { clockGradient, gradientClockSvg } from './clock-gradient.mjs';
 import { gaugeSize, gaugeSvg } from './gauge-art.mjs';
@@ -79,7 +80,8 @@ async function gauge(group, dataSource, z) {
   // Retain the 4% progress increments. A frame can partially fill a segment.
   const progressSteps = 25;
   const lower = group === 'steps';
-  const items = await Promise.all(Array.from({ length: progressSteps + 1 }, async (_, frame) => {
+  const lastFrame = lower ? 2 * progressSteps : progressSteps;
+  const items = await Promise.all(Array.from({ length: lastFrame + 1 }, async (_, frame) => {
     const ratio = frame / progressSteps;
     const key = `gauges/${group}/${String(frame).padStart(2, '0')}`;
     return { value: frame * 100 / progressSteps, asset: await save(key, sharp(Buffer.from(gaugeSvg(lower, ratio)))) };
@@ -304,9 +306,16 @@ await sharp({ create: { width: 6 * 234 + 18, height: 550, channels: 3, backgroun
   .composite(previews.map((input, i) => ({ input, left: 20 + i * 234, top: 15 })))
   .png().toFile(path.join(dist, 'preview-weather.png'));
 await renderPreviewPng(build.project, layout.aod, build.aodAssets, path.join(dist, 'preview-aod.png'), sample);
-await renderPreviewPng(build.project, layout.normal, build.normalAssets, path.join(build.buildDirectory, 'preview-wide-values.png'), {
-  ...sample, dateTime: '2026-12-31T23:59:00', battery: 100, steps: 123456, heartRate: 199, weatherCondition: 14, temperatureC: -25,
-});
+const wide = { ...sample, dateTime: '2026-12-31T23:59:00', battery: 100, steps: 123456, heartRate: 199, weatherCondition: 14, temperatureC: -25 };
+const wideTheme = {
+  ...layout.normal,
+  widgets: layout.normal.widgets.map((widget) => {
+    if (!showsStepOverflow(widget)) return widget;
+    const item = selectImageListItem(widget.items, stepProgressPercent(wide), widget.fallback);
+    return { ...widget, type: 'image', asset: item.asset };
+  }),
+};
+await renderPreviewPng(build.project, wideTheme, build.normalAssets, path.join(build.buildDirectory, 'preview-wide-values.png'), wide);
 await renderPreviewPng(build.project, layout.normal, build.normalAssets, path.join(build.buildDirectory, 'preview-heart-177.png'), {
   ...sample, heartRate: 177,
 });

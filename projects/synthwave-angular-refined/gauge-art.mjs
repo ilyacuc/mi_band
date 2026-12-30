@@ -35,9 +35,11 @@ function segment(start, end, lower, color) {
 export function gaugeSvg(lower, fillRatio) {
   const activeColor = lower ? '#42eeff' : 'url(#neon)';
   const dim = lower ? '#182b3f' : '#312039';
-  const fillAngle = startAngle + fillRatio * (endAngle - startAngle);
+  const fillAngle = startAngle + Math.min(fillRatio, 1) * (endAngle - startAngle);
+  const redAngle = startAngle + Math.max(0, Math.min(fillRatio - 1, 1)) * (endAngle - startAngle);
   const track = [];
   const active = [];
+  const overflow = [];
   const highlightRadius = outerRadius + 0.15;
   for (let index = 0; index < segmentCount; index++) {
     const cellStart = startAngle + index * stepAngle;
@@ -48,12 +50,18 @@ export function gaugeSvg(lower, fillRatio) {
     if (fillAngle <= cellStart + halfGap) continue;
 
     const filledEnd = Math.max(start + 0.01, Math.min(end, fillAngle - halfGap - cornerInset));
+    if (lower && redAngle > cellStart + halfGap) {
+      const redEnd = Math.max(start + 0.01, Math.min(end, redAngle - halfGap - cornerInset));
+      overflow.push(segment(start, redEnd, lower, '#ff354f'));
+      if (redEnd === end) continue;
+    }
     active.push(segment(start, filledEnd, lower, activeColor));
     if (!lower) {
       active.push(`<path d="M${point(start, highlightRadius, lower)} ${arc(highlightRadius, filledEnd, lower)}" fill="none" stroke="#fff4ff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`);
     }
   }
   const lit = active.join('');
+  const red = overflow.join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${gaugeSize.width}" height="${gaugeSize.height}">
     <defs>
       ${lower ? '' : `<linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="12" x2="174" y1="0" y2="0">
@@ -63,6 +71,6 @@ export function gaugeSvg(lower, fillRatio) {
         <feGaussianBlur stdDeviation="2.1"/>
       </filter>
     </defs>
-    ${track.join('')}<g opacity=".36" filter="url(#halo)">${lit}</g>${lit}
+    ${track.join('')}<g opacity=".36" filter="url(#halo)">${lit}${red}</g>${lit}${red}
   </svg>`;
 }

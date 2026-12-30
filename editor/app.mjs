@@ -1,4 +1,5 @@
 import { identity, scaledSize, transformedWidget } from './model.mjs';
+import { showsStepOverflow, stepProgressPercent } from './step-progress.mjs';
 import { formatNumberValue, getSourceValue, selectImageListItem } from '/simulator.js';
 
 const $ = (id) => document.getElementById(id);
@@ -196,7 +197,8 @@ function commandsFor(widget, transform, sample) {
     return [imageCommand(widget.frames[index], widget.x, widget.y, transform)];
   }
   if (widget.type === 'image-list') {
-    const item = selectImageListItem(widget.items, getSourceValue(widget.source, sample), widget.fallback);
+    const value = showsStepOverflow(widget) ? stepProgressPercent(sample) : getSourceValue(widget.source, sample);
+    const item = selectImageListItem(widget.items, value, widget.fallback);
     return item ? [imageCommand(item.asset, widget.x, widget.y, transform)] : [];
   }
   if (widget.type !== 'number') return [];

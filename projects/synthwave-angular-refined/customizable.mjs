@@ -15,6 +15,7 @@ import { loadProject } from '../../.toolkit/builder/project.ts';
 import { stageThemeAssets } from '../../.toolkit/builder/assets.ts';
 import { renderThemeSvg } from '../../.toolkit/builder/render.ts';
 import { DEFAULT_SIMULATION, getSourceValue } from '../../.toolkit/core/index.ts';
+import { stepProgressPercent } from '../../step-progress.mjs';
 import { optimizeFaceResources } from './optimized-resources.mjs';
 import { gradientClockSvg } from './clock-gradient.mjs';
 import { splitWakeGlyph, wakeFadeFrames, wakeFrameCount, wakeIntervalMs } from './clock-wake.mjs';
@@ -98,7 +99,7 @@ function alternate(id, source, options = {}) {
   if (options.align !== undefined) property[3] = (property[3] & 0xfc) | options.align;
   if (options.noUnit) property.fill(0, 16, 20);
   if (options.imageList !== undefined) property.writeUIntLE(options.imageList, 8, 3);
-  return append(7, property);
+  return append(7, property.subarray(0, options.propertyLength ?? property.length));
 }
 
 async function image(svg, width, height) {
@@ -230,8 +231,14 @@ healthChoices.push({ name: 'Battery', children: [
 ] });
 const kcal = await image(labelArt(locale.calorieUnit, 46, 26, 22, colors.cyan), 46, 31);
 const calorieValue = alternate('steps-value', '0823', { digits: 6 });
-const calorieGauge = alternate('steps-gauge', '1023');
-const lowerBatteryGauge = alternate('steps-gauge', '0841');
+const stepsGauge = layout.normal.widgets.find(({ id }) => id === 'steps-gauge');
+const stepsProperty = findBlock(7, elements.get(stepsGauge.id).referenceIndex);
+const firstGoalFrames = stepsGauge.items.filter(({ value }) => value <= 100).length;
+const cyanFrames = decodedList(stepsProperty.readUIntLE(8, 3)).slice(0, firstGoalFrames);
+const cyanList = append(3, encodeRgbaList(cyanFrames, true).block);
+const cyanGauge = { imageList: cyanList.index, propertyLength: 16 + 4 * firstGoalFrames };
+const calorieGauge = alternate(stepsGauge.id, '1023', cyanGauge);
+const lowerBatteryGauge = alternate(stepsGauge.id, '0841', cyanGauge);
 const activityChoices = [
   { name: 'Steps', children: activityIds.map((id) => relative(id, activity)) },
   { name: 'Calories', children: [
@@ -355,7 +362,10 @@ const dateGroup = await createGroup(date, dateChoices, Array.from({ length: 12 }
   '1012': index + 1, '1812': index % 2 ? 31 : 1, '2012': index % 7, '0812': 2099,
 })));
 const healthGroup = await createGroup(health, healthChoices, [wideValues, zeroValues]);
-const activityGroup = await createGroup(activity, activityChoices, [wideValues, zeroValues]);
+const activityGroup = await createGroup(activity, activityChoices, [
+  wideValues, zeroValues,
+  ...[100, 104, 152, 200, 220].map((progress) => ({ '0821': progress * 100, '1021': progress })),
+]);
 const complicationChoiceCount = upperChoices.length + dateChoices.length + healthChoices.length + activityChoices.length;
 
 function placeholder(slot, group) {
@@ -421,7 +431,7 @@ async function marketPreview() {
   const slots = [[upper, upperChoices], [clock, clockChoices], [date, dateChoices], [health, healthChoices], [activity, activityChoices]];
   const nativeSources = {
     '0821': 'steps', '0822': 'heartRate', '0823': 'calories', '0826': 'stress',
-    '1021': 'stepProgress', '1023': 'calorieProgress', '0841': 'battery',
+    '1023': 'calorieProgress', '0841': 'battery',
     '0a11': 'hourHigh', '0911': 'hourLow', '1211': 'minuteHigh', '1111': 'minuteLow',
     '1812': 'day', '1012': 'month', '0812': 'year', '2012': 'weekday',
   };
@@ -453,6 +463,7 @@ async function marketPreview() {
   for (const [index, { selections, ...weather }] of scenes.entries()) {
     const simulation = { ...sample, ...weather };
     const values = Object.fromEntries(Object.entries(nativeSources).map(([code, source]) => [code, getSourceValue(source, simulation)]));
+    values['1021'] = stepProgressPercent(simulation);
     const svg = await renderThemeSvg(project, background, normalAssets, simulation);
     const layers = await Promise.all(slots.map(async ([slot, choices], index) => {
       const choice = choices.find(({ name }) => name === selections[index]);
