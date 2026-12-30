@@ -56,23 +56,28 @@ function gaugeDocument(lower, track, lit, red, neon = '') {
 export function lowerGaugeMaskSvg() {
   const openings = Array.from({ length: segmentCount }, (_, index) =>
     segment(...segmentBounds(index), true, '#fff')).join('');
-  // Keep the gaps in the lit core and let the third-lap halo extend beyond it.
-  const outer = ribbon(startAngle - 4, endAngle + 4, true, centerRadius + 11, centerRadius + 3.7);
-  const inner = ribbon(startAngle - 4, endAngle + 4, true, centerRadius - 3.7, centerRadius - 11);
-  const haloOpenings = `<defs><filter id="feather"><feGaussianBlur stdDeviation=".6"/></filter></defs>
-    <path d="${outer} ${inner}" fill="#fff" filter="url(#feather)"/>`;
-  return gaugeDocument(true, haloOpenings, openings, '');
+  const core = ribbon(startAngle - 4, endAngle + 4, true, centerRadius + 3.1, centerRadius - 3.1);
+  const haloOpening = `<defs><filter id="feather"><feGaussianBlur stdDeviation="1.25"/></filter></defs>
+    <path d="M-5 -5H191V79H-5Z ${core}" fill="#fff" fill-rule="evenodd" filter="url(#feather)"/>`;
+  return gaugeDocument(true, haloOpening, openings, '');
 }
 
 function overflowGlow(start, end) {
   const path = `M${point(start, centerRadius, true)} ${arc(centerRadius, end, true)}`;
-  return `<defs>
+  const filters = `<defs>
     <filter id="neon-soft" filterUnits="userSpaceOnUse" x="0" y="0" width="${gaugeSize.width}" height="${gaugeSize.height}">
-      <feGaussianBlur stdDeviation="3.1"/>
+      <feGaussianBlur stdDeviation="4.3"/>
     </filter>
-  </defs>
-  <path d="${path}" fill="none" stroke="#ff36b8" stroke-width="10" stroke-linecap="round" opacity=".92" filter="url(#neon-soft)"/>
-  <path d="${path}" fill="none" stroke="#ff73d1" stroke-width="8" stroke-linecap="round" opacity=".72" filter="url(#halo)"/>`;
+    <filter id="neon-near" filterUnits="userSpaceOnUse" x="0" y="0" width="${gaugeSize.width}" height="${gaugeSize.height}">
+      <feGaussianBlur stdDeviation="1.7"/>
+    </filter>
+  </defs>`;
+  const stroke = (color, width, opacity, filter = '') => `<path d="${path}" fill="none" stroke="${color}"
+    stroke-width="${width}" stroke-linecap="round" opacity="${opacity}" ${filter ? `filter="url(#${filter})"` : ''}/>`;
+  return {
+    glow: filters + stroke('#ff16ab', 11, .8, 'neon-soft') + stroke('#ff2cc3', 7, .95, 'neon-near'),
+    core: stroke('#ff79d2', 4.8, .83) + stroke('#ffe7fb', 1.65, 1),
+  };
 }
 
 export function gaugeSvg(lower, fillRatio, { solid = false, redOnly = false } = {}) {
@@ -106,6 +111,7 @@ export function gaugeSvg(lower, fillRatio, { solid = false, redOnly = false } = 
   }
   const [neonStart] = segmentBounds(0);
   const [, neonEnd] = segmentBounds(segmentCount - 1);
-  const neon = lower && neonAngle > neonStart ? overflowGlow(neonStart, Math.min(neonEnd, neonAngle)) : '';
-  return gaugeDocument(lower, redOnly ? '' : track.join(''), redOnly ? '' : active.join(''), overflow.join(''), neon);
+  const neon = lower && neonAngle > neonStart ? overflowGlow(neonStart, Math.min(neonEnd, neonAngle)) : null;
+  return gaugeDocument(lower, redOnly ? '' : track.join(''), redOnly ? '' : active.join(''),
+    overflow.join('') + (neon?.core ?? ''), neon?.glow ?? '');
 }
