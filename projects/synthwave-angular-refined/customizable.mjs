@@ -24,6 +24,7 @@ import { labelArt } from './label-art.mjs';
 import { installFilename, watchFaceLocale } from './localization.mjs';
 import { gaugeSvg } from './gauge-art.mjs';
 import { buildSolarCorrections } from './solar-scene.mjs';
+import { buildUvIndex } from './uv-index.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const { values } = parseArgs({ options: {
@@ -529,17 +530,20 @@ async function marketPreview() {
 if (values['market-preview']) await marketPreview();
 
 const solar = await buildSolarCorrections(previewProject, previewAssets);
-const [runtime, solarSource, stepsSource] = await Promise.all(
-  ['scene-runtime.lua', 'solar-scene.lua', 'step-overflow.lua']
+const uv = await buildUvIndex(directory, solar);
+const [runtime, solarSource, stepsSource, uvSource] = await Promise.all(
+  ['scene-runtime.lua', 'solar-scene.lua', 'step-overflow.lua', 'uv-index.lua']
     .map((filename) => readFile(new URL(filename, import.meta.url), 'utf8')),
 );
 const sceneScript = luaFile('scene.lua', Buffer.from([
   runtime,
   `do\nlocal SOLAR_X, SOLAR_Y = ${solar.x}, ${solar.y}\nlocal FALLBACK_RISE, FALLBACK_SET = ${solar.sunrise}, ${solar.sunset}\n${solarSource}\nend`,
   `do\nlocal GAUGE_X, GAUGE_Y = ${stepsGauge.x}, ${stepsGauge.y}\nlocal FRAME_COUNT = ${overflowFrames}\n${stepsSource}\nend`,
+  `do\nlocal UV_X, UV_Y = ${uv.x}, ${uv.y}\nlocal UV_MIN, UV_MAX = ${uv.minimum}, ${uv.maximum}\n${uvSource}\nend`,
 ].join('\n')));
 const sceneSprites = [
   ...solar.sprites,
+  ...uv.sprites,
   ...overlaySprites.map((bytes, index) => [`step-red-${String(index + 1).padStart(2, '0')}.png`, bytes]),
 ].map(([filename, bytes]) => luaFile(filename, bytes));
 const previewTheme = { ...previewProject.layout.normal, widgets: previewProject.layout.normal.widgets.filter(({ id }) => !clockIds.includes(id)) };
