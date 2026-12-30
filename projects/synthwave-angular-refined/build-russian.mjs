@@ -6,7 +6,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { packageProject } from '../../.toolkit/builder/package.ts';
 import { labelArt } from './label-art.mjs';
-import { installFilename, watchFaceLocale } from './localization.mjs';
+import { clockVariant, installFilename, watchFaceLocale } from './localization.mjs';
 
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const run = promisify(execFile);
@@ -35,8 +35,9 @@ async function localizeLayout(directory, layout, locale) {
   pulse.unitAsset = await sprite('pulse-unit', pulse.unitAsset, locale.pulseUnit, '#10e5ff', 26, 17);
 }
 
-export async function buildRussianRelease(project) {
+export async function buildRussianRelease(project, defaultClock = 'cyan') {
   const locale = watchFaceLocale('ru');
+  const variant = clockVariant(defaultClock);
   const staging = await mkdtemp(path.join(project, '.build-ru-'));
 
   try {
@@ -53,14 +54,14 @@ export async function buildRussianRelease(project) {
 
     await packageProject(staging);
     const { stdout } = await run(process.execPath, [
-      path.join(project, 'customizable.mjs'), '--locale=ru', '--input-directory', staging,
+      path.join(project, 'customizable.mjs'), '--locale=ru', '--input-directory', staging, '--default-clock', defaultClock,
     ]);
     process.stdout.write(stdout);
 
-    const dist = path.join(project, 'dist', 'ru');
+    const dist = path.join(project, 'dist', 'ru', variant.directory);
     const filename = installFilename(manifest.version);
     await mkdir(dist, { recursive: true });
-    await rename(path.join(staging, 'dist', filename), path.join(dist, filename));
+    await rename(path.join(staging, 'dist', variant.directory, filename), path.join(dist, filename));
     console.log(`Russian installation file: ${path.join(dist, filename)}`);
   } finally {
     await rm(staging, { recursive: true, force: true });

@@ -52,7 +52,7 @@ export function gaugeSvg(lower, fillRatio, redOnly = false) {
     const filledEnd = Math.max(start + 0.01, Math.min(end, fillAngle - halfGap - cornerInset));
     if (lower && redAngle > cellStart + halfGap) {
       const redEnd = Math.max(start + 0.01, Math.min(end, redAngle - halfGap - cornerInset));
-      overflow.push(segment(start, redEnd, lower, '#ff354f'));
+      overflow.push(segment(start, redEnd, lower, '#cc659f'));
       if (redEnd === end) continue;
     }
     active.push(segment(start, filledEnd, lower, activeColor));

@@ -5,6 +5,7 @@
 // Use --refresh-aod to regenerate the outline clock without resetting an edited layout.
 // Use --refresh-gauges to regenerate the progress sprites without resetting an edited layout.
 // Use --locale=ru to build the Russian customizable installation file.
+// Add --default-clock=gradient to the Russian build for a gradient-first edition.
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -20,8 +21,9 @@ import { gaugeSize, gaugeSvg } from './gauge-art.mjs';
 const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.url))('sharp');
 const project = path.dirname(fileURLToPath(import.meta.url));
 if (process.argv.includes('--locale=ru')) {
+  const defaultClock = process.argv.find((arg) => arg.startsWith('--default-clock='))?.slice('--default-clock='.length);
   const { buildRussianRelease } = await import('./build-russian.mjs');
-  await buildRussianRelease(project);
+  await buildRussianRelease(project, defaultClock);
   process.exit(0);
 }
 const source = JSON.parse(await readFile(path.join(project, 'assets', 'manifest.json'), 'utf8'));

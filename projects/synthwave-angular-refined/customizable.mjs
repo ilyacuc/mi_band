@@ -1,7 +1,8 @@
 // Experimental native Band 10 complication slots. Run after building the normal face.
+// Pass --default-clock=gradient to build a separate gradient-first edition.
 // Binary format evidence: Pill Dial (elfimov-design) and Pills Maker's bin-format.md.
 // This module uses only Synthwave's own artwork and writes a separate test face.
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -21,7 +22,7 @@ import { gradientClockSvg } from './clock-gradient.mjs';
 import { splitWakeGlyph, wakeFadeFrames, wakeFrameCount, wakeIntervalMs } from './clock-wake.mjs';
 import { horizonWake, horizonWakeSvg } from './horizon-wake.mjs';
 import { labelArt } from './label-art.mjs';
-import { installFilename, watchFaceLocale } from './localization.mjs';
+import { clockVariant, installFilename, watchFaceLocale } from './localization.mjs';
 import { gaugeSvg } from './gauge-art.mjs';
 import { buildSolarCorrections } from './solar-scene.mjs';
 
@@ -29,15 +30,19 @@ const sharp = createRequire(new URL('../../.toolkit/package.json', import.meta.u
 const { values } = parseArgs({ options: {
   'input-directory': { type: 'string' },
   'locale': { type: 'string', default: 'en' },
+  'default-clock': { type: 'string', default: 'cyan' },
   'market-preview': { type: 'boolean' },
 } });
 const locale = watchFaceLocale(values.locale);
+const defaultClock = values['default-clock'];
+const variant = clockVariant(defaultClock);
 const directory = values['input-directory'] ?? path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(directory, 'dist');
 const previewProject = await loadProject(directory);
 assert(values.locale === 'en' || previewProject.manifest.name === locale.name,
   'Build the localized standard face first with build.mjs --locale=ru');
 const { layout } = previewProject;
+const previewAssets = await stageThemeAssets(previewProject, 'normal', path.join(directory, 'build', 'assets-normal'));
 const binary = await readFile(path.join(dist, `${previewProject.manifest.output}.bin`));
 const inspected = inspectWatchFace(binary);
 assert.equal(inspected.header.deviceFlags, 0x800);
@@ -139,8 +144,6 @@ async function tile(slot, children, values = samples, background = '#000') {
     layers.push({ input: await png(decoded), left, top });
   };
   for (const child of children) {
-    // The gear menu uses a static sample below the second goal.
-    if (child.type === 5) continue;
     if (child.type === 2) {
       await place(decodedImage(child.index), child.x, child.y);
       continue;
@@ -182,9 +185,9 @@ async function createGroup(slot, choices, additionalSamples = []) {
   const height = Math.round(slot.height * 0.63);
   const outline = await image(`<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="3" stroke="#ff9900" stroke-width="2" fill="none"/>`, width, height);
   const refs = [];
-  for (const { name, children } of choices) {
-    const full = await tile(slot, children);
-    for (const values of additionalSamples) await tile(slot, children, { ...samples, ...values });
+  for (const { name, children, previewChildren = children } of choices) {
+    const full = await tile(slot, previewChildren);
+    for (const values of additionalSamples) await tile(slot, previewChildren, { ...samples, ...values });
     choicePreviews.push({ name, image: full });
     const small = await sharp(Buffer.from(full.rgba), { raw: { width: full.width, height: full.height, channels: 4 } }).resize(width, height, { fit: 'fill' }).raw().toBuffer();
     const preview = append(2, encodeRgbaBlock(rgba(small, width, height), true).block);
@@ -246,6 +249,20 @@ const calorieGauge = alternate(stepsGauge.id, '1023', cyanGauge);
 const lowerBatteryGauge = alternate(stepsGauge.id, '0841', cyanGauge);
 const gaugePosition = relative(stepsGauge.id, activity);
 
+// The Lua layer belongs to the active face. Only the alternate lower choices
+// restore the background over the step gauge before drawing their own gauges.
+const gaugeBackdropTheme = {
+  ...layout.normal,
+  widgets: layout.normal.widgets.filter(({ id }) => id === 'background'),
+};
+const gaugeBackdropSvg = await renderThemeSvg(previewProject, gaugeBackdropTheme, previewAssets);
+const { width: gaugeWidth, height: gaugeHeight } = cyanFrames[0];
+const gaugeBackdropPixels = await sharp(Buffer.from(gaugeBackdropSvg))
+  .extract({ left: stepsGauge.x, top: stepsGauge.y, width: gaugeWidth, height: gaugeHeight })
+  .ensureAlpha().raw().toBuffer();
+const gaugeBackdrop = append(2, encodeRgbaBlock(rgba(gaugeBackdropPixels, gaugeWidth, gaugeHeight), true).block);
+const gaugeCover = { ...gaugePosition, ...gaugeBackdrop };
+
 function luaFile(filename, data) {
   const name = Buffer.from(`lua/${filename}`, 'ascii');
   assert(name.length <= 255 && data.length <= 0xffffff);
@@ -262,23 +279,15 @@ const overlaySprites = await Promise.all(Array.from({ length: overflowFrames + 1
   const progress = index === 0 ? 0.015 : index / overflowFrames;
   return sharp(Buffer.from(gaugeSvg(true, 1 + progress, true))).png().toBuffer();
 }));
-const script = await readFile(new URL('./step-overflow.lua', import.meta.url), 'utf8');
-const overflowScript = luaFile('step-overflow.lua', Buffer.from(
-  `local GAUGE_X, GAUGE_Y = ${stepsGauge.x}, ${stepsGauge.y}\nlocal FRAME_COUNT = ${overflowFrames}\n${script}`,
-));
-const overflowSprites = overlaySprites.map((sprite, index) =>
-  luaFile(`step-red-${String(index + 1).padStart(2, '0')}.png`, sprite));
+const stepChildren = activityIds.slice(0, -1).map((id) => relative(id, activity));
 const activityChoices = [
-  { name: 'Steps', children: [
-    ...activityIds.slice(0, -1).map((id) => relative(id, activity)),
-    { ...gaugePosition, ...nativeStepsGauge },
-    { ...overflowScript, x: 0, y: 0 },
-  ] },
+  { name: 'Steps', children: stepChildren,
+    previewChildren: [...stepChildren, { ...gaugePosition, ...nativeStepsGauge }] },
   { name: 'Calories', children: [
-    { ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }, { ...calorieGauge, x: 0, y: 20 },
+    gaugeCover, { ...calorieValue, x: 93, y: 2 }, { ...kcal, x: 70, y: 36 }, { ...gaugePosition, ...calorieGauge },
   ] },
   { name: 'Battery', children: [
-    { ...batteryPercent, x: 54, y: 37 }, { ...lowerBatteryGauge, x: 0, y: 20 },
+    gaugeCover, { ...batteryPercent, x: 54, y: 37 }, { ...gaugePosition, ...lowerBatteryGauge },
   ] },
 ];
 const clockChoices = [{ name: 'Cyan time', children: clockIds.map((id) => relative(id, clock)) }];
@@ -321,6 +330,10 @@ for (const [name, render] of clockStyles) {
   });
   clockChoices.push({ name, children });
 }
+const defaultIndex = clockChoices.findIndex(({ name }) => name === variant.choice);
+assert(defaultIndex >= 0);
+const [defaultChoice] = clockChoices.splice(defaultIndex, 1);
+clockChoices.unshift(defaultChoice);
 
 const batteryDigits = await Promise.all([...Array.from({ length: 10 }, (_, n) => `${n}`), 'minus'].map(async (name) => {
   const file = name === 'minus' ? 'assets/runtime/battery/minus.png' : `assets/png/digits/battery/${name}.png`;
@@ -501,7 +514,7 @@ async function marketPreview() {
     const layers = await Promise.all(slots.map(async ([slot, choices], index) => {
       const choice = choices.find(({ name }) => name === selections[index]);
       assert(choice, `Unknown market preview choice: ${selections[index]}`);
-      const decoded = await tile(slot, choice.children, values, '#00000000');
+      const decoded = await tile(slot, choice.previewChildren ?? choice.children, values, '#00000000');
       return { input: await png(decoded), left: slot.x, top: slot.y };
     }));
     await addFrame(sharp(Buffer.from(svg)).composite(layers), 2200);
@@ -519,17 +532,20 @@ async function marketPreview() {
 
 if (values['market-preview']) await marketPreview();
 
-const previewAssets = await stageThemeAssets(previewProject, 'normal', path.join(directory, 'build', 'assets-normal'));
 const solar = await buildSolarCorrections(previewProject, previewAssets);
-const solarSource = await readFile(new URL('./solar-scene.lua', import.meta.url), 'utf8');
-const solarScript = luaFile('solar-scene.lua', Buffer.from(
-  `local SOLAR_X, SOLAR_Y = ${solar.x}, ${solar.y}\nlocal FALLBACK_RISE, FALLBACK_SET = ${solar.sunrise}, ${solar.sunset}\n${solarSource}`,
-));
-const solarSprites = solar.sprites.map(([filename, bytes]) => luaFile(filename, bytes));
-const luaAssetsByScript = new Map([
-  [overflowScript.index, overflowSprites],
-  [solarScript.index, solarSprites],
-]);
+const [runtime, solarSource, stepsSource] = await Promise.all(
+  ['scene-runtime.lua', 'solar-scene.lua', 'step-overflow.lua']
+    .map((filename) => readFile(new URL(filename, import.meta.url), 'utf8')),
+);
+const sceneScript = luaFile('scene.lua', Buffer.from([
+  runtime,
+  `do\nlocal SOLAR_X, SOLAR_Y = ${solar.x}, ${solar.y}\nlocal FALLBACK_RISE, FALLBACK_SET = ${solar.sunrise}, ${solar.sunset}\n${solarSource}\nend`,
+  `do\nlocal GAUGE_X, GAUGE_Y = ${stepsGauge.x}, ${stepsGauge.y}\nlocal FRAME_COUNT = ${overflowFrames}\n${stepsSource}\nend`,
+].join('\n')));
+const sceneSprites = [
+  ...solar.sprites,
+  ...overlaySprites.map((bytes, index) => [`step-red-${String(index + 1).padStart(2, '0')}.png`, bytes]),
+].map(([filename, bytes]) => luaFile(filename, bytes));
 const previewTheme = { ...previewProject.layout.normal, widgets: previewProject.layout.normal.widgets.filter(({ id }) => !clockIds.includes(id)) };
 const previewSimulation = { ...DEFAULT_SIMULATION, dateTime: '2026-12-17T10:24:00', battery: 84, steps: 8420, stepGoal: 10000, heartRate: 72, weatherCondition: 0, temperatureC: 23 };
 const previewSvg = await renderThemeSvg(previewProject, previewTheme, previewAssets, previewSimulation);
@@ -591,7 +607,10 @@ for (const element of inspected.faces[0].elements) {
   if (element.index === firstUpper) newElements.push(placeholder(upper, upperGroup));
   if (element.index === firstDate) newElements.push(placeholder(date, dateGroup));
   if (!removed.has(element.index)) newElements.push(normal[0][element.index].bytes);
-  if (element.index === landscapeIndex) newElements.push(placeholder({ x: 0, y: 0 }, solarScript));
+  if (element.index === landscapeIndex) {
+    newElements.push(placeholder(stepsGauge, nativeStepsGauge));
+    newElements.push(placeholder({ x: 0, y: 0 }, sceneScript));
+  }
 }
 normal[0] = newElements.map((bytes, index) => ({ bytes, index, type: 0 }));
 
@@ -636,8 +655,8 @@ function isolateTheme(sections) {
     const remap = (offset) => reference(bytes, offset, copyBlock(bytes[offset + 3], bytes.readUIntLE(offset, 3)));
     if (type === 0 || type === 4) remap(0);
     // Lua loads its embedded PNGs by filename instead of descriptor index.
-    if (type === 5) {
-      for (const sprite of luaAssetsByScript.get(index) ?? []) copyBlock(5, sprite.index);
+    if (type === 5 && index === sceneScript.index) {
+      for (const sprite of sceneSprites) copyBlock(5, sprite.index);
     }
     if (type === 7) {
       assert([1, 2].includes(bytes[3] >> 4), 'Unsupported theme widget class');
@@ -668,11 +687,12 @@ main[22] = 1;
 main.writeUInt16LE(pairs.length, 28);
 main.writeUInt16LE(6, 30); // Gear menu with named styles and complications.
 main.fill(0, 40, 49);
-const faceId = locale.faceId;
+const faceId = locale.faceIds[defaultClock];
+const faceName = defaultClock === 'gradient' ? locale.gradientName : locale.name;
 main.write(faceId, 40, 'ascii');
 main.fill(0, 104, 164);
-assert(Buffer.byteLength(locale.name) < 60);
-main.write(locale.name, 104, 60, 'utf8');
+assert(Buffer.byteLength(faceName) < 60);
+main.write(faceName, 104, 60, 'utf8');
 // Paired long headers use the same style name and mark the sleeping face.
 const headers = pairs.map(({ name, aod }) => {
   const header = Buffer.alloc(faceHeaderSize + 72);
@@ -738,7 +758,7 @@ const result = Buffer.concat(parts);
 assert.equal(result.length, offset);
 const checked = inspectWatchFace(result);
 assert.equal(checked.header.id, faceId);
-assert.equal(checked.header.name, locale.name);
+assert.equal(checked.header.name, faceName);
 assert.equal(checked.header.styleCount, 6);
 assert.deepEqual(checked.warnings, []);
 assert.equal(checked.header.faceCount, 6);
@@ -793,8 +813,10 @@ for (const [index, face] of checked.faces.entries()) {
   checkedClockImages.push(Buffer.from(zero.rgba));
 }
 const installFile = installFilename(previewProject.manifest.version);
-await writeFile(path.join(dist, installFile), result);
-await writeFile(path.join(dist, 'synthwave-angular-refined-customizable.face'), result);
+const releaseDirectory = path.join(dist, variant.directory);
+await mkdir(releaseDirectory, { recursive: true });
+await writeFile(path.join(releaseDirectory, installFile), result);
+await writeFile(path.join(releaseDirectory, 'synthwave-angular-refined-customizable.face'), result);
 console.log(`Shared ${sharedImageBytes} bytes of identical images.`);
 const previewLayers = [];
 let previewY = 10;

@@ -4,14 +4,16 @@ import path from 'node:path';
 const locales = {
   en: {
     name: 'Synthwave Angular Refined Custom',
-    faceId: '261219132',
+    gradientName: 'Synthwave Angular Refined Gradient',
+    faceIds: { cyan: '261219136', gradient: '261219138' },
     months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
     calorieUnit: 'kcal',
     stepsCaption: 'STEPS',
   },
   ru: {
     name: 'Synthwave Angular Refined (Русский)',
-    faceId: '261219133',
+    gradientName: 'Synthwave Angular Refined (Градиент, RU)',
+    faceIds: { cyan: '261219137', gradient: '261219139' },
     months: ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЯ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'],
     weekdays: ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
     pulseUnit: 'УД/МИН',
@@ -39,6 +41,15 @@ const locales = {
     },
   },
 };
+
+export function clockVariant(defaultClock = 'cyan') {
+  const variants = {
+    cyan: { choice: 'Cyan time', directory: '' },
+    gradient: { choice: 'Gradient time', directory: 'gradient' },
+  };
+  assert(Object.hasOwn(variants, defaultClock), `Unsupported default clock: ${defaultClock}`);
+  return variants[defaultClock];
+}
 
 export function watchFaceLocale(language) {
   assert(Object.hasOwn(locales, language), `Unsupported watch face locale: ${language}`);
