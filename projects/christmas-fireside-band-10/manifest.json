@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "id": "261231059",
+  "name": "Christmas Fireside",
+  "author": "Custom",
+  "version": "1.0.0",
+  "description": "Golden clock, twinkling lights and a sleeping kitten by a wood fire.",
+  "device": "xiaomi-smart-band-10",
+  "preview": "christmas-fireside-still.png",
+  "output": "christmas-fireside-v1.0.0",
+  "compiler": {"target": "native", "imageCompression": true}
+}

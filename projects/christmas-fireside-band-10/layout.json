@@ -1,0 +1,283 @@
+{
+  "formatVersion": 1,
+  "canvas": {
+    "width": 212,
+    "height": 520,
+    "clip": "pill"
+  },
+  "assets": {
+    "digitSets": {
+      "time": {
+        "digits": [
+          "assets/time0.png",
+          "assets/time1.png",
+          "assets/time2.png",
+          "assets/time3.png",
+          "assets/time4.png",
+          "assets/time5.png",
+          "assets/time6.png",
+          "assets/time7.png",
+          "assets/time8.png",
+          "assets/time9.png"
+        ],
+        "minus": "assets/time-minus.png"
+      },
+      "dim": {
+        "digits": [
+          "assets/dim0.png",
+          "assets/dim1.png",
+          "assets/dim2.png",
+          "assets/dim3.png",
+          "assets/dim4.png",
+          "assets/dim5.png",
+          "assets/dim6.png",
+          "assets/dim7.png",
+          "assets/dim8.png",
+          "assets/dim9.png"
+        ],
+        "minus": "assets/dim-minus.png"
+      }
+    }
+  },
+  "normal": {
+    "background": "#000000",
+    "widgets": [
+      {
+        "id": "scene",
+        "type": "image",
+        "asset": "assets/scene.png",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "allowOverlap": true
+      },
+      {
+        "id": "fire",
+        "type": "animation",
+        "frames": [
+          "assets/fire-00.png",
+          "assets/fire-01.png",
+          "assets/fire-02.png",
+          "assets/fire-03.png",
+          "assets/fire-04.png",
+          "assets/fire-05.png",
+          "assets/fire-06.png",
+          "assets/fire-07.png",
+          "assets/fire-08.png",
+          "assets/fire-09.png",
+          "assets/fire-10.png",
+          "assets/fire-11.png",
+          "assets/fire-12.png",
+          "assets/fire-13.png",
+          "assets/fire-14.png",
+          "assets/fire-15.png",
+          "assets/fire-16.png",
+          "assets/fire-17.png",
+          "assets/fire-18.png",
+          "assets/fire-19.png",
+          "assets/fire-20.png",
+          "assets/fire-21.png",
+          "assets/fire-22.png",
+          "assets/fire-23.png",
+          "assets/fire-24.png",
+          "assets/fire-25.png",
+          "assets/fire-26.png",
+          "assets/fire-27.png",
+          "assets/fire-28.png",
+          "assets/fire-29.png",
+          "assets/fire-30.png",
+          "assets/fire-31.png",
+          "assets/fire-32.png",
+          "assets/fire-33.png",
+          "assets/fire-34.png",
+          "assets/fire-35.png",
+          "assets/fire-36.png",
+          "assets/fire-37.png",
+          "assets/fire-38.png",
+          "assets/fire-39.png",
+          "assets/fire-40.png",
+          "assets/fire-41.png",
+          "assets/fire-42.png",
+          "assets/fire-43.png",
+          "assets/fire-44.png",
+          "assets/fire-45.png",
+          "assets/fire-46.png",
+          "assets/fire-47.png",
+          "assets/fire-48.png",
+          "assets/fire-49.png",
+          "assets/fire-50.png",
+          "assets/fire-51.png",
+          "assets/fire-52.png",
+          "assets/fire-53.png",
+          "assets/fire-54.png",
+          "assets/fire-55.png",
+          "assets/fire-56.png",
+          "assets/fire-57.png",
+          "assets/fire-58.png",
+          "assets/fire-59.png"
+        ],
+        "intervalMs": 70,
+        "repeat": 0,
+        "x": 12,
+        "y": 300,
+        "z": 2,
+        "allowOverlap": true
+      },
+      {
+        "id": "lights",
+        "type": "animation",
+        "frames": [
+          "assets/lights-00.png",
+          "assets/lights-01.png",
+          "assets/lights-02.png",
+          "assets/lights-03.png",
+          "assets/lights-04.png",
+          "assets/lights-05.png",
+          "assets/lights-06.png",
+          "assets/lights-07.png",
+          "assets/lights-08.png",
+          "assets/lights-09.png",
+          "assets/lights-10.png",
+          "assets/lights-11.png",
+          "assets/lights-12.png",
+          "assets/lights-13.png",
+          "assets/lights-14.png"
+        ],
+        "intervalMs": 280,
+        "repeat": 0,
+        "x": 0,
+        "y": 189,
+        "z": 2,
+        "allowOverlap": true
+      },
+      {
+        "id": "time-colon",
+        "type": "image",
+        "asset": "assets/time-colon.png",
+        "x": 97,
+        "y": 91,
+        "z": 4,
+        "allowOverlap": true
+      },
+      {
+        "id": "time-hourHigh",
+        "type": "number",
+        "source": "hourHigh",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 15,
+        "y": 91,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      },
+      {
+        "id": "time-hourLow",
+        "type": "number",
+        "source": "hourLow",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 56,
+        "y": 91,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      },
+      {
+        "id": "time-minuteHigh",
+        "type": "number",
+        "source": "minuteHigh",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 115,
+        "y": 91,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      },
+      {
+        "id": "time-minuteLow",
+        "type": "number",
+        "source": "minuteLow",
+        "digitSet": "time",
+        "digits": 1,
+        "x": 156,
+        "y": 91,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      }
+    ]
+  },
+  "aod": {
+    "enabled": true,
+    "background": "#000000",
+    "widgets": [
+      {
+        "id": "dim-colon",
+        "type": "image",
+        "asset": "assets/dim-colon.png",
+        "x": 100,
+        "y": 243,
+        "z": 4,
+        "allowOverlap": true
+      },
+      {
+        "id": "dim-hourHigh",
+        "type": "number",
+        "source": "hourHigh",
+        "digitSet": "dim",
+        "digits": 1,
+        "x": 48,
+        "y": 243,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      },
+      {
+        "id": "dim-hourLow",
+        "type": "number",
+        "source": "hourLow",
+        "digitSet": "dim",
+        "digits": 1,
+        "x": 74,
+        "y": 243,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      },
+      {
+        "id": "dim-minuteHigh",
+        "type": "number",
+        "source": "minuteHigh",
+        "digitSet": "dim",
+        "digits": 1,
+        "x": 112,
+        "y": 243,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      },
+      {
+        "id": "dim-minuteLow",
+        "type": "number",
+        "source": "minuteLow",
+        "digitSet": "dim",
+        "digits": 1,
+        "x": 138,
+        "y": 243,
+        "z": 4,
+        "leadingZero": true,
+        "align": "left",
+        "allowOverlap": true
+      }
+    ]
+  }
+}
