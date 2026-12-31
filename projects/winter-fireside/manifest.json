@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "id": "261231060",
+  "name": "Winter Fireside",
+  "author": "Custom",
+  "version": "1.0.0",
+  "description": "Time, a wood fire, soft Christmas lights and snow outside the cabin.",
+  "device": "xiaomi-smart-band-10",
+  "preview": "preview.png",
+  "output": "winter-fireside-v1.0.0",
+  "compiler": {"target": "native", "imageCompression": true}
+}
